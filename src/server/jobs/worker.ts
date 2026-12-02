@@ -65,7 +65,7 @@ const JOBS: Array<{ name: string; cron: string }> = [
 /** Starts durable scheduled jobs. Singleton queues ensure one run at a time across instances. */
 export async function startWorker(deps: WorkerDeps): Promise<() => Promise<void>> {
   const now = deps.now ?? (() => new Date());
-  const boss = new PgBoss({ connectionString: deps.config.databaseUrl, schema: 'pgboss', application_name: 'absolute-desk-worker', max: 4 });
+  const boss = new PgBoss({ connectionString: deps.config.migrationDatabaseUrl, schema: 'pgboss', application_name: 'absolute-desk-worker', max: 4 });
   boss.on('error', (err: Error) => deps.log.error({ err: { message: err.message } }, 'job system error'));
   await boss.start();
   const handlers: Record<string, () => Promise<unknown>> = {

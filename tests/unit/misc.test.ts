@@ -48,7 +48,7 @@ describe('files', () => {
     expect(() => detectContentType(Buffer.from('<svg/>'), 'a.svg', [...allowed, 'svg'])).toThrow();
   });
   it('builds safe content disposition headers', () => {
-    expect(contentDisposition('attachment', 'résumé "x".pdf')).toBe(`attachment; filename="r_sum_ _x_.pdf"; filename*=UTF-8''r%C3%A9sum%C3%A9%20%22x%22.pdf`);
+    expect(contentDisposition('attachment', 'r\u00e9sum\u00e9 "x".pdf')).toBe(`attachment; filename="r_sum_ _x_.pdf"; filename*=UTF-8''r%C3%A9sum%C3%A9%20%22x%22.pdf`);
   });
 });
 

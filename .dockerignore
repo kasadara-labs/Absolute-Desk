@@ -1,0 +1,13 @@
+node_modules
+build
+coverage
+test-results
+playwright-report
+.git
+.env
+*.local
+secrets
+data
+backups
+dist
+docs

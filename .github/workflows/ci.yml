@@ -1,0 +1,30 @@
+# Continuous integration. Manual trigger only until the repository owner enables automatic runs
+# (add "pull_request" and "push" triggers). Runs entirely in Docker; no external services or secrets.
+name: ci
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build test image
+        run: docker compose -f compose.test.yaml build
+      - name: Lint and type check
+        run: docker compose -f compose.test.yaml run --rm runner sh -c "npm run lint && npm run typecheck"
+      - name: Unit and integration tests (PostgreSQL)
+        run: docker compose -f compose.test.yaml run --rm runner npm run test:coverage
+      - name: Browser end-to-end tests
+        run: |
+          docker compose -f compose.test.yaml up -d desk
+          docker compose -f compose.test.yaml run --rm runner npm run test:e2e
+      - name: License audit
+        run: docker compose -f compose.test.yaml run --rm runner npm run licenses
+      - name: Production image build
+        run: docker build --target runtime -t absolute-desk:ci .
+      - name: Tear down
+        if: always()
+        run: docker compose -f compose.test.yaml down -v

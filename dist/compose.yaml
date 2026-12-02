@@ -1,0 +1,135 @@
+# Absolute Desk production deployment (Docker Engine + Docker Compose).
+# Usage: see dist/README.md. All configuration comes from .env and files under ./secrets.
+name: absolute-desk
+
+x-app: &app
+  image: ${ABSOLUTE_DESK_IMAGE:-absolute-desk:0.1.0}
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    ABSOLUTE_DESK_ENV: production
+    ABSOLUTE_DESK_DATABASE_URL_FILE: /run/secrets/database_url
+    ABSOLUTE_DESK_MIGRATION_DATABASE_URL_FILE: /run/secrets/migration_database_url
+    ABSOLUTE_DESK_OIDC_CLIENT_SECRET_FILE: /run/secrets/oidc_client_secret
+    ABSOLUTE_DESK_SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+    ABSOLUTE_DESK_DATA_DIR: /data
+  secrets: [database_url, migration_database_url, oidc_client_secret, smtp_password]
+  volumes:
+    - app-data:/data
+    - ./branding:/config/branding:ro
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [backend]
+  depends_on:
+    db:
+      condition: service_healthy
+  logging:
+    driver: json-file
+    options: { max-size: 20m, max-file: "5" }
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:18.7-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: absolute_desk
+      POSTGRES_USER: absolute_desk_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password, db_app_password]
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U absolute_desk_owner -d absolute_desk"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt: [no-new-privileges:true]
+    shm_size: 256mb
+    networks: [backend]
+    # Not published: the database is reachable only on the private backend network.
+
+  app:
+    <<: *app
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    deploy:
+      resources:
+        limits: { memory: 1g }
+    networks: [backend, frontend]
+
+  worker:
+    <<: *app
+    command: ["node", "build/server/worker-main.js"]
+    healthcheck:
+      disable: true
+    deploy:
+      resources:
+        limits: { memory: 512m }
+
+  proxy:
+    image: ${NGINX_IMAGE:-nginx:1.30.8-alpine}
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:8080"
+      - "${HTTPS_PORT:-443}:8443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    security_opt: [no-new-privileges:true]
+    networks: [frontend]
+    # Remove this service if an existing approved reverse proxy terminates TLS; publish app:3000 to it instead.
+
+  backup:
+    image: ${POSTGRES_IMAGE:-postgres:18.7-alpine}
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/backup/backup-loop.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: absolute_desk_owner
+      PGDATABASE: absolute_desk
+      PGPASSFILE: /tmp/.pgpass
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-20}
+    secrets: [db_password]
+    volumes:
+      - ./backup:/backup:ro
+      - app-data:/data:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt: [no-new-privileges:true]
+    networks: [backend]
+
+volumes:
+  db-data:
+  app-data:
+
+networks:
+  backend:
+    internal: true
+  frontend:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password
+  db_app_password:
+    file: ./secrets/db_app_password
+  database_url:
+    file: ./secrets/database_url
+  migration_database_url:
+    file: ./secrets/migration_database_url
+  oidc_client_secret:
+    file: ./secrets/oidc_client_secret
+  smtp_password:
+    file: ./secrets/smtp_password

@@ -1,0 +1,18 @@
+{
+  "identity": {
+    "appName": "Absolute Desk",
+    "shortName": "Desk",
+    "organizationName": "Kasadara Technology Solutions",
+    "tagline": "One Desk. Every Solution.",
+    "description": "IT support for Kasadara employees.",
+    "copyright": "Copyright Kasadara Technology Solutions Pvt Ltd",
+    "footerText": "Your Work. Our Support."
+  },
+  "theme": {
+    "seeds": { "primary": "#1E40AF", "secondary": "#334155", "accent": "#0D9488", "background": "#F8FAFC", "surface": "#FFFFFF", "success": "#15803D", "warning": "#B45309", "error": "#B91C1C", "info": "#0369A1" },
+    "radius": "md", "density": "comfortable", "fontStack": "noto-sans", "defaultMode": "system"
+  },
+  "shell": { "loginWelcome": "Sign in with your Kasadara account to request IT help and track your tickets.", "showFooter": true, "showPoweredBy": false },
+  "email": { "senderName": "Kasadara IT Desk", "signature": "Kasadara IT Support", "footer": "This is an automated message from Kasadara IT. Do not reply." },
+  "metadata": { "title": "Absolute Desk - Kasadara IT", "description": "Kasadara IT service desk." }
+}

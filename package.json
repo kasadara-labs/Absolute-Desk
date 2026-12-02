@@ -11,7 +11,7 @@
   "scripts": {
     "build": "npm run build:web && npm run build:server",
     "build:web": "vite build",
-    "build:server": "tsc -p tsconfig.server.json",
+    "build:server": "tsc -p tsconfig.server.json && node scripts/copy-assets.mjs",
     "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.tests.json --noEmit",
     "lint": "eslint .",
     "dev:server": "tsx watch src/server/main.ts",
@@ -24,7 +24,7 @@
     "test:integration": "vitest run tests/integration",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "sbom": "cyclonedx-npm --omit dev --output-file build/sbom.cdx.json",
+    "sbom": "cyclonedx-npm --omit dev --output-file dist/sbom.cdx.json",
     "licenses": "node scripts/license-check.mjs"
   },
   "dependencies": {

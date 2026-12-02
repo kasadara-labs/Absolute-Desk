@@ -118,7 +118,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     crossOriginEmbedderPolicy: false,
   });
   await app.register(cookie);
-  await app.register(rateLimit, { max: 600, timeWindow: '1 minute', keyGenerator: (req) => req.ip });
+  await app.register(rateLimit, { max: config.rateLimitPerMinute, timeWindow: '1 minute', keyGenerator: (req) => req.ip });
   await app.register(multipart, { limits: { fileSize: 26 * 1024 * 1024, files: 10, fields: 10, fieldSize: 4096, parts: 20 } });
 
   if (config.apiDocs !== 'off') {

@@ -39,6 +39,8 @@ export interface AppConfig {
   apiDocs: 'off' | 'admin' | 'public';
   runWorkerInApp: boolean;
   bodyLimitBytes: number;
+  authRateLimitPerMinute: number;
+  rateLimitPerMinute: number;
 }
 
 const PREFIX = 'ABSOLUTE_DESK_';
@@ -168,5 +170,7 @@ export function loadConfig(env: Env = process.env): AppConfig {
     apiDocs: apiDocs as AppConfig['apiDocs'],
     runWorkerInApp: bool(env, 'RUN_WORKER_IN_APP', false),
     bodyLimitBytes: int(env, 'BODY_LIMIT_BYTES', 1048576, 1024, 52428800),
+    rateLimitPerMinute: int(env, 'RATE_LIMIT_PER_MINUTE', 600, 60, 100000),
+    authRateLimitPerMinute: int(env, 'AUTH_RATE_LIMIT_PER_MINUTE', 30, 5, 10000),
   };
 }

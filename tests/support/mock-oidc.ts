@@ -14,6 +14,9 @@ export interface MockUser {
 
 export interface MockOidcOptions {
   port?: number;
+  host?: string;
+  /** Externally reachable base URL when it differs from the bind address (containers). */
+  publicUrl?: string;
   tenantId: string;
   clientId: string;
   clientSecret: string;
@@ -149,10 +152,10 @@ export async function startMockOidc(opts: MockOidcOptions): Promise<MockOidc> {
       res.end(String((err as Error).message));
     }
   });
-  await new Promise<void>((resolve) => server.listen(opts.port ?? 0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => server.listen(opts.port ?? 0, opts.host ?? '127.0.0.1', resolve));
   const addr = server.address();
   const port = typeof addr === 'object' && addr ? addr.port : 0;
-  base = `http://127.0.0.1:${port}`;
+  base = opts.publicUrl ?? `http://127.0.0.1:${port}`;
   return {
     get issuer() {
       return issuer();

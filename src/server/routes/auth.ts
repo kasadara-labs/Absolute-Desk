@@ -25,7 +25,7 @@ export async function registerAuthRoutes(app: FastifyInstance, ctx: AppContext):
     maxAge: config.session.absoluteHours * 3600,
   };
 
-  app.get('/auth/login', { config: { public: true, rateLimit: { max: 30, timeWindow: '1 minute' } }, schema: { hide: true, querystring: Type.Object({ returnTo: Type.Optional(Type.String({ maxLength: 500 })) }) } }, async (req, reply) => {
+  app.get('/auth/login', { config: { public: true, rateLimit: { max: config.authRateLimitPerMinute, timeWindow: '1 minute' } }, schema: { hide: true, querystring: Type.Object({ returnTo: Type.Optional(Type.String({ maxLength: 500 })) }) } }, async (req, reply) => {
     const { returnTo } = req.query as { returnTo?: string };
     try {
       const login = await oidc.beginLogin();
@@ -37,7 +37,7 @@ export async function registerAuthRoutes(app: FastifyInstance, ctx: AppContext):
     }
   });
 
-  app.get('/auth/callback', { config: { public: true, rateLimit: { max: 30, timeWindow: '1 minute' } }, schema: { hide: true } }, async (req, reply) => {
+  app.get('/auth/callback', { config: { public: true, rateLimit: { max: config.authRateLimitPerMinute, timeWindow: '1 minute' } }, schema: { hide: true } }, async (req, reply) => {
     const q = req.query as Record<string, string | undefined>;
     if (q.error) {
       await audit(pool, auditCtx(req), 'auth.login_failed', 'session', null, undefined, { reason: 'idp_error', error: String(q.error).slice(0, 100) });

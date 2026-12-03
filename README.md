@@ -35,7 +35,6 @@ Part of the Absolute product family by Kasadara.
 | `tests` | Unit, PostgreSQL integration and Playwright browser tests; test-only identity provider |
 | `docs` | Architecture, deployment, operations, white-labeling, testing, plan, decisions, status, release readiness |
 | `dist` | Production deployment kit: Compose file, NGINX, backups, secrets helper, sample brands, SBOM, notices |
-| `site` | Static product website (see [site/README.md](site/README.md)) |
 
 ## Quick start on a workstation (Linux or WSL2, test sign-in)
 

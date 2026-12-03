@@ -4,7 +4,8 @@ import { csvCell, toCsv } from '../../src/server/lib/csv.js';
 import { contentDisposition, detectContentType, safeFileName } from '../../src/server/modules/files.js';
 import { derivePriority, normalizeTags } from '../../src/server/modules/tickets.js';
 import { sanitizeForAudit } from '../../src/server/lib/audit.js';
-import { validateBranding } from '../../src/server/modules/branding.js';
+import { toPublic, validateBranding } from '../../src/server/modules/branding.js';
+import { DEFAULT_BRANDING, PRODUCT_ASSETS } from '../../src/shared/branding.js';
 import { loadConfig, ConfigError } from '../../src/server/config.js';
 import { DEFAULT_PRIORITY_MATRIX } from '../../src/shared/domain.js';
 
@@ -78,6 +79,20 @@ describe('branding validation', () => {
     expect(() => validateBranding({ assets: { logo: '../../etc/passwd' } })).toThrow();
     const ok = validateBranding({ identity: { appName: 'Northwind Help' }, theme: { seeds: { primary: '#7c2d12' } } });
     expect(ok.theme.seeds.primary).toBe('#7C2D12');
+  });
+});
+
+describe('product logo defaults', () => {
+  const row = (config: typeof DEFAULT_BRANDING) => ({ id: 'x', version: 1, config, status: 'published' as const, source: 'test', created_at: new Date(0), published_at: null });
+  it('serves the product logo set for the default brand', () => {
+    expect(toPublic(row(DEFAULT_BRANDING)).assets).toEqual(PRODUCT_ASSETS);
+  });
+  it('never mixes product assets with uploaded ones', () => {
+    const assets = toPublic(row({ ...DEFAULT_BRANDING, assets: { logo: '00000000-0000-4000-8000-000000000001' } })).assets;
+    expect(assets).toEqual({ logo: '/api/v1/branding/assets/00000000-0000-4000-8000-000000000001' });
+  });
+  it('does not show the product logo after a rename', () => {
+    expect(toPublic(row({ ...DEFAULT_BRANDING, identity: { ...DEFAULT_BRANDING.identity, appName: 'Contoso Service Desk' } })).assets).toEqual({});
   });
 });
 

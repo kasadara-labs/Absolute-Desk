@@ -6,7 +6,8 @@
 #   docker compose -f compose.local.yaml down        # stop (add -v to delete the data)
 #
 # The app and the sign-in page use host networking so that the browser and the app reach the
-# sign-in page at the same address (http://localhost:4010). WSL2 forwards localhost to Windows.
+# sign-in page at the same address (http://localhost:4010). Both use the host name "localhost" so the
+# sign-in redirect stays on one site (some embedded browsers block redirects between localhost and 127.0.0.1). WSL2 forwards localhost to Windows.
 name: absolute-desk-local
 
 services:
@@ -25,10 +26,11 @@ services:
     environment:
       MOCK_IDP_HOST: 127.0.0.1
       MOCK_IDP_PORT: "4010"
+      MOCK_IDP_PUBLIC_URL: http://localhost:4010
     restart: unless-stopped
 
   desk:
-    build: { context: ., target: runtime, secrets: [extra_ca] }
+    build: { context: ., target: runtime, secrets: [extra_ca], args: { OS_UPGRADE: "false" } }
     image: absolute-desk:local
     network_mode: host
     environment:
@@ -38,7 +40,7 @@ services:
       ABSOLUTE_DESK_PUBLIC_BASE_URL: http://localhost:3000
       ABSOLUTE_DESK_DATABASE_URL: postgres://desk:local-only@127.0.0.1:55432/absolute_desk
       ABSOLUTE_DESK_OIDC_TENANT_ID: 11111111-2222-3333-4444-555555555555
-      ABSOLUTE_DESK_OIDC_ISSUER: http://127.0.0.1:4010/11111111-2222-3333-4444-555555555555/v2.0
+      ABSOLUTE_DESK_OIDC_ISSUER: http://localhost:4010/11111111-2222-3333-4444-555555555555/v2.0
       ABSOLUTE_DESK_OIDC_ALLOW_INSECURE_ISSUER: "true"
       ABSOLUTE_DESK_OIDC_CLIENT_ID: absolute-desk-dev
       ABSOLUTE_DESK_OIDC_CLIENT_SECRET: dev-only-secret

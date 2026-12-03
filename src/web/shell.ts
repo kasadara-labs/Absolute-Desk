@@ -5,7 +5,7 @@ import {
   layoutDashboardIcon, menuIcon, paletteIcon, plusIcon, queueIcon, serverIcon, settingsIcon, ticketIcon, userCheckIcon, usersIcon,
 } from '@absoluteui/icons/set';
 import { get, patch, post } from './lib/api.js';
-import { branding, onBrandingChange, setThemePreference } from './lib/branding.js';
+import { branding, brandLogos, onBrandingChange, setThemePreference } from './lib/branding.js';
 import { h } from './lib/dom.js';
 import { navigate, setNavigateHook } from './lib/router.js';
 import { currentUser, hasRole, isStaff } from './lib/session.js';
@@ -66,11 +66,11 @@ function activeId(path: string, search: string): string | null {
 
 function brandMark(): HTMLElement {
   const b = branding();
-  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.auiTheme?.includes('dark');
-  const src = (dark ? b.assets.logoDark : null) ?? b.assets.logo ?? null;
+  const logos = brandLogos('ad-brand-logo', b.identity.appName);
+  if (logos.length) return h('a', { href: '/', class: 'ad-brand' }, ...logos);
   return h('a', { href: '/', class: 'ad-brand' },
-    src ? h('img', { src, alt: b.identity.appName, class: 'ad-brand-logo' }) : h('span', { class: 'ad-brand-mark', 'aria-hidden': 'true' }, b.identity.shortName.slice(0, 1)),
-    src ? null : h('span', { class: 'ad-brand-name' }, b.identity.appName));
+    h('span', { class: 'ad-brand-mark', 'aria-hidden': 'true' }, b.identity.shortName.slice(0, 1)),
+    h('span', { class: 'ad-brand-name' }, b.identity.appName));
 }
 
 export async function refreshUnread(): Promise<void> {

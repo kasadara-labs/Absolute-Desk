@@ -140,7 +140,7 @@ export async function renderTicketDetail(main: HTMLElement, m: RouteMatch): Prom
       notify('Ticket updated.');
       reload();
     },
-  }), { variant: 'outline' }));
+  })));
   if (can('cancel')) actions.push(button('Cancel ticket', () => reasonDialog('cancel', 'Cancel ticket', 'Reason for cancelling'), { variant: 'ghost' }));
   actions.push(button('Print', () => window.print(), { variant: 'ghost' }));
 

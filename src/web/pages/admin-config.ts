@@ -10,7 +10,7 @@ import { badge, buildForm, button, errorPanel, formDialog, notify, pageHeader, s
 type Opt = { value: string; label: string };
 const TABS = [
   { id: 'categories', label: 'Categories' }, { id: 'services', label: 'Service catalog' }, { id: 'sla', label: 'SLA and calendars' },
-  { id: 'workflow', label: 'Workflow and priority' }, { id: 'templates', label: 'Notification templates' }, { id: 'attachments', label: 'Attachments and retention' },
+  { id: 'workflow', label: 'Workflow and priority' }, { id: 'templates', label: 'Notification templates' }, { id: 'attachments', label: 'Files and retention' },
 ];
 
 export async function renderConfig(main: HTMLElement, m: RouteMatch): Promise<void> {

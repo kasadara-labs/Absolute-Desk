@@ -6,7 +6,7 @@ import { withTx } from '../db/pool.js';
 import { audit, type AuditContext } from '../lib/audit.js';
 import { badRequest, conflict, notFound } from '../lib/errors.js';
 import {
-  BRAND_ASSET_SLOTS, BRAND_SEED_NAMES, DEFAULT_BRANDING, type BrandingConfig, type PublicBranding,
+  BRAND_ASSET_SLOTS, BRAND_SEED_NAMES, DEFAULT_BRANDING, PRODUCT_ASSETS, type BrandingConfig, type PublicBranding,
 } from '../../shared/branding.js';
 import { detectContentType, type FileStore } from './files.js';
 
@@ -198,6 +198,7 @@ export function toPublic(row: VersionRow): PublicBranding {
   const c = row.config;
   const assets: PublicBranding['assets'] = {};
   for (const [k, v] of Object.entries(c.assets)) assets[k as keyof typeof assets] = `/api/v1/branding/assets/${v}`;
+  if (Object.keys(c.assets).length === 0 && c.identity.appName === DEFAULT_BRANDING.identity.appName) Object.assign(assets, PRODUCT_ASSETS);
   return { version: row.version, identity: c.identity, theme: c.theme, shell: c.shell, documents: c.documents, metadata: c.metadata, assets };
 }
 

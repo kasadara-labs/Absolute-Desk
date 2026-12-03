@@ -122,7 +122,7 @@ export async function renderTickets(main: HTMLElement, m: RouteMatch): Promise<v
     emptyMessage: 'No tickets match the current view and filters.',
     columns: [
       { id: 'number', header: 'Ticket', accessor: (t) => t.number, sortable: true, rowHeader: true, render: (t) => h('a', { href: `/tickets/${t.id}`, class: 'ad-ticket-number' }, t.number) },
-      { id: 'subject', header: 'Subject', accessor: (t) => t.subject, sortable: true, render: (t) => h('span', {}, t.subject, t.isSensitive ? h('span', { class: 'ad-muted' }, ' (restricted)') : null) },
+      { id: 'subject', header: 'Subject', accessor: (t) => t.subject, sortable: true, render: (t) => h('span', { class: 'ad-subject' }, t.subject, t.isSensitive ? h('span', { class: 'ad-muted' }, ' (restricted)') : null) },
       { id: 'status', header: 'Status', accessor: (t) => t.status, sortable: true, render: (t) => statusBadge(t.status) },
       { id: 'priority', header: 'Priority', accessor: (t) => t.priority, sortable: true, render: (t) => priorityBadge(t.priority) },
       { id: 'type', header: 'Type', accessor: (t) => typeLabel(t.type) },

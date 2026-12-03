@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/web/public/brand/logo-dark.png">
+    <img src="src/web/public/brand/logo-light.png" alt="Absolute Desk" height="64">
+  </picture>
+</p>
+
 # Absolute Desk
 
 **One Desk. Every Solution.**

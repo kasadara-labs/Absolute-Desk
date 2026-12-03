@@ -89,9 +89,9 @@ h1, h2, h3, h4 { line-height: var(--aui-line-height-tight); margin: 0; }
 .ad-form-status:empty { display: none; }
 
 /* Data display */
-.ad-dl { display: grid; grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr); gap: var(--aui-space-2) var(--aui-space-4); margin: 0; }
+.ad-dl { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--aui-space-2) var(--aui-space-4); margin: 0; }
 .ad-dl dt { color: var(--aui-color-text-muted); font-size: var(--aui-font-size-sm); }
-.ad-dl dd { margin: 0; overflow-wrap: anywhere; }
+.ad-dl dd { margin: 0; overflow-wrap: break-word; min-width: 0; }
 .ad-table-wrap { overflow-x: auto; }
 .ad-table { width: 100%; border-collapse: collapse; font-size: var(--aui-font-size-sm); }
 .ad-table th, .ad-table td { padding: var(--aui-space-2) var(--aui-space-3); border-bottom: 1px solid var(--aui-color-border); text-align: start; vertical-align: top; }

@@ -35,13 +35,14 @@ Part of the Absolute product family by Kasadara.
 | `tests` | Unit, PostgreSQL integration and Playwright browser tests; test-only identity provider |
 | `docs` | Architecture, deployment, operations, white-labeling, testing, plan, decisions, status, release readiness |
 | `dist` | Production deployment kit: Compose file, NGINX, backups, secrets helper, sample brands, SBOM, notices |
+| `site` | Static product website (see [site/README.md](site/README.md)) |
 
 ## Quick start on a workstation (Linux or WSL2, test sign-in)
 
 Requires only Docker Engine with the Compose plugin. Sign-in uses a test-only page with demo users instead of Microsoft Entra ID.
 
 ```sh
-git clone -b feat/foundation https://github.com/kasadara-labs/Absolute-Desk.git
+git clone https://github.com/kasadara-labs/Absolute-Desk.git
 cd Absolute-Desk
 docker compose -f compose.local.yaml up -d --build
 ```

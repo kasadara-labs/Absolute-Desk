@@ -28,7 +28,7 @@ services:
     restart: unless-stopped
 
   desk:
-    build: { context: ., target: runtime, secrets: [extra_ca] }
+    build: { context: ., target: runtime, secrets: [extra_ca], args: { OS_UPGRADE: "false" } }
     image: absolute-desk:local
     network_mode: host
     environment:

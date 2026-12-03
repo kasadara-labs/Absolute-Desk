@@ -44,11 +44,14 @@ FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production \
     ABSOLUTE_DESK_DATA_DIR=/data
 WORKDIR /app
-# Apply OS security updates and drop the npm/corepack CLIs, which the runtime never uses.
+# Apply OS security updates (production default) and drop the npm/corepack CLIs, which the runtime
+# never uses. OS_UPGRADE=false skips the upgrade, for local evaluation builds only.
+ARG OS_UPGRADE=true
 RUN --mount=type=secret,id=extra_ca,required=false \
-    if [ -s /run/secrets/extra_ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/extra_ca > /tmp/ca.pem; export SSL_CERT_FILE=/tmp/ca.pem; fi; \
-    apk upgrade --no-cache \
- && rm -f /tmp/ca.pem \
+    if [ "$OS_UPGRADE" = "true" ]; then \
+      if [ -s /run/secrets/extra_ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/extra_ca > /tmp/ca.pem; export SSL_CERT_FILE=/tmp/ca.pem; fi; \
+      apk upgrade --no-cache && rm -f /tmp/ca.pem; \
+    fi \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
  && mkdir -p /data/attachments /data/brand && chown -R node:node /data
 COPY --from=build --chown=root:root /app/package.json ./package.json

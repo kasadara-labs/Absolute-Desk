@@ -57,7 +57,7 @@ export async function renderDashboard(main: HTMLElement, _m: RouteMatch): Promis
         stat('Awaiting employee', a.awaiting_employee ?? 0, '/tickets?scope=team&status=awaiting_employee'),
         stat('SLA breached (open)', a.sla_breached ?? 0, '/tickets?scope=team&sla=breached'),
         stat('Resolved today', a.resolved_today ?? 0)), cats.length ? chartHost : null));
-      if (cats.length) BarChart.create(chartHost, { label: 'Open tickets by category', categories: cats.map((c) => c.name), series: [{ id: 'open', label: 'Open tickets', values: cats.map((c) => c.n) }], orientation: 'horizontal', valueAxis: { label: 'Tickets' }, height: Math.max(180, cats.length * 36), dataTable: 'toggle' });
+      if (cats.length) BarChart.create(chartHost, { label: 'Open tickets by category', categories: cats.map((c) => c.name), series: [{ id: 'open', label: 'Open tickets', values: cats.map((c) => c.n) }], orientation: 'horizontal', valueAxis: { label: 'Tickets', tickCount: Math.min(5, Math.max(...cats.map((c) => c.n), 1)) }, height: Math.max(180, cats.length * 36), dataTable: 'toggle' });
     }
     if (d.admin && hasRole('admin')) {
       const a = d.admin;

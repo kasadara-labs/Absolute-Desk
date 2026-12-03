@@ -3,6 +3,7 @@ import { downloadIcon } from '@absoluteui/icons/set';
 import { get, qs } from '../lib/api.js';
 import { branding } from '../lib/branding.js';
 import { h } from '../lib/dom.js';
+import { priorityLabel, statusLabel, typeLabel } from '../lib/format.js';
 import { type RouteMatch, updateQuery } from '../lib/router.js';
 import { isStaff } from '../lib/session.js';
 import { buildForm, button, empty, errorPanel, linkButton, pageHeader, section, simpleTable, spinner } from '../lib/ui.js';
@@ -12,6 +13,9 @@ const REPORTS: Array<[string, string, boolean]> = [
   ['categories', 'Category analysis', false], ['departments', 'Department analysis', false], ['approvals', 'Approval summary', false], ['satisfaction', 'Employee satisfaction', false],
   ['reopened', 'Reopened tickets', false], ['agents', 'Agent workload and performance', true], ['assets', 'Asset issues', true],
 ];
+
+const LABELS: Record<string, (v: string) => string> = { status: statusLabel, priority: priorityLabel, type: typeLabel };
+const cell = (key: string, v: string | number | null | undefined): string | number | null => (typeof v === 'string' && LABELS[key] ? LABELS[key](v) : v ?? null);
 
 interface Report { title: string; definition: string; columns: Array<{ key: string; label: string }>; rows: Array<Record<string, string | number | null>> }
 
@@ -45,10 +49,11 @@ export async function renderReports(main: HTMLElement, m: RouteMatch): Promise<v
       out.replaceChildren(
         h('div', { class: 'ad-print-header' }, h('strong', {}, branding().identity.appName), ` - ${r.title}`),
         section(r.title, h('p', { class: 'ad-muted' }, r.definition), r.rows.length ? chart : null,
-          r.rows.length ? simpleTable(r.title, r.columns.map((c) => ({ label: c.label, numeric: numeric.includes(c) })), r.rows.map((row) => r.columns.map((c) => row[c.key] ?? null))) : empty('No data', 'No tickets match this report and date range.')));
+          r.rows.length ? simpleTable(r.title, r.columns.map((c) => ({ label: c.label, numeric: numeric.includes(c) })), r.rows.map((row) => r.columns.map((c) => cell(c.key, row[c.key])))) : empty('No data', 'No tickets match this report and date range.')));
       const valueCol = numeric.find((c) => c !== label);
       if (r.rows.length && valueCol && r.rows.length <= 30 && !['aging', 'reopened'].includes(v.name)) {
-        BarChart.create(chart, { label: `${r.title}: ${valueCol.label}`, categories: r.rows.map((row) => r.columns.slice(0, numeric.includes(r.columns[1]!) ? 1 : 2).map((c) => String(row[c.key] ?? '')).join(' / ')), series: [{ id: valueCol.key, label: valueCol.label, values: r.rows.map((row) => Number(row[valueCol.key] ?? 0)) }], orientation: 'horizontal', height: Math.max(160, r.rows.length * 32), dataTable: 'none' });
+        const values = r.rows.map((row) => Number(row[valueCol.key] ?? 0));
+        BarChart.create(chart, { label: `${r.title}: ${valueCol.label}`, categories: r.rows.map((row) => r.columns.slice(0, numeric.includes(r.columns[1]!) ? 1 : 2).map((c) => String(cell(c.key, row[c.key]) ?? '')).join(' / ')), series: [{ id: valueCol.key, label: valueCol.label, values }], orientation: 'horizontal', height: Math.max(160, r.rows.length * 32), dataTable: 'none', ...(values.every(Number.isInteger) ? { valueAxis: { tickCount: Math.min(5, Math.max(...values, 1)) } } : {}) });
       }
     } catch (err) {
       out.replaceChildren(errorPanel(err));

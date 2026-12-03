@@ -41,6 +41,16 @@ npx tsx src/server/main.ts
 
 Open http://localhost:3000 and pick a demo user on the test sign-in page ("Asha Admin" is the bootstrap administrator). `ABSOLUTE_DESK_OIDC_ALLOW_INSECURE_ISSUER` is refused when `ABSOLUTE_DESK_ENV=production`.
 
+## Demo data for manual review
+
+With the local evaluation stack running (`docker compose -f compose.local.yaml up -d`), load sample users, teams, tickets in every workflow state and knowledge articles:
+
+```bash
+node tests/support/seed-demo.mjs
+```
+
+The script signs in through the test identity provider and uses the public API only. It refuses to run against any host other than localhost. Run it once on a fresh database; to start over, run `docker compose -f compose.local.yaml down -v` first.
+
 ## Deterministic time
 
 The application takes a clock function; integration tests set it explicitly (for example Monday 10:30 IST) and SLA, auto-close and reminder jobs are called with explicit instants. Business-time unit tests cover weekends, holidays, boundaries, DST and 24x7 calendars.

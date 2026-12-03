@@ -113,7 +113,7 @@ export async function renderBranding(main: HTMLElement, _m: RouteMatch): Promise
         showError(err);
       }
     });
-    return h('div', { class: 'ad-field' }, host, preview);
+    return h('div', { class: 'ad-asset' }, host, preview);
   });
 
   // Live preview rendered with a scoped theme for light, dark and mobile.
@@ -195,7 +195,7 @@ export async function renderBranding(main: HTMLElement, _m: RouteMatch): Promise
       }, { variant: 'ghost' }),
     ),
     h('div', { class: 'ad-two-col' },
-      h('div', {}, section('Identity', fIdentity.el), section('Theme', h('p', { class: 'ad-muted' }, 'Colors are turned into complete light, dark and high-contrast themes that meet WCAG 2.2 AA. Combinations that cannot meet contrast are rejected.'), fTheme.el), section('Brand assets', ...assetRows), section('Shell, email, documents and metadata', fShell.el)),
+      h('div', {}, section('Identity', fIdentity.el), section('Theme', h('p', { class: 'ad-muted' }, 'Colors are turned into complete light, dark and high-contrast themes that meet WCAG 2.2 AA. Combinations that cannot meet contrast are rejected.'), fTheme.el), section('Brand assets', h('div', { class: 'ad-asset-grid' }, ...assetRows)), section('Shell, email, documents and metadata', fShell.el)),
       h('div', {}, section('Preview', tabsHost, previewMsg, preview, h('div', { class: 'ad-form-actions' }, button('Refresh preview', () => renderPreview(), { variant: 'outline' }))),
         section('Import and export', h('p', { class: 'ad-muted' }, 'Export includes the configuration and images. Imports are validated and loaded into the draft.'), h('p', {}, exportBtn), h('label', { for: 'brand-import' }, button('Import branding file', () => importInput.click(), { variant: 'outline' })), importInput),
         section('History', simpleTable('Branding versions', [{ label: 'Version', numeric: true }, { label: 'Status' }, { label: 'Source' }, { label: 'Published' }], view.history.map((x) => [x.version, x.status, x.source, x.publishedAt ? dateTime(x.publishedAt) : '-']))))));

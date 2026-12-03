@@ -1,0 +1,66 @@
+# Disposable test environment: real PostgreSQL, test-only identity provider, the application, and a
+# test runner with Node and Chromium. Nothing here is used in production.
+#   docker compose -f compose.test.yaml build
+#   docker compose -f compose.test.yaml run --rm runner npm test               # unit + integration
+#   docker compose -f compose.test.yaml up -d desk && docker compose -f compose.test.yaml run --rm runner npm run test:e2e
+#   docker compose -f compose.test.yaml down -v
+name: absolute-desk-test
+
+x-test-image: &test-image
+  build:
+    context: .
+    target: test
+    args:
+      NODE_TEST_IMAGE: ${NODE_TEST_IMAGE:-node:24.23.0-bookworm-slim}
+    secrets: [extra_ca]
+  image: absolute-desk-test:local
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:18.7-alpine}
+    environment: { POSTGRES_USER: test, POSTGRES_PASSWORD: test, POSTGRES_DB: absolute_desk }
+    tmpfs: [/var/lib/postgresql]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U test"], interval: 3s, retries: 20 }
+
+  mock-idp:
+    <<: *test-image
+    command: ["npx", "tsx", "tests/support/run-mock-idp.ts"]
+    environment:
+      MOCK_IDP_HOST: 0.0.0.0
+      MOCK_IDP_PUBLIC_URL: http://mock-idp:4010
+
+  # Not named "app": Chromium treats that hostname as the HSTS-preloaded .app TLD.
+  desk:
+    <<: *test-image
+    command: ["node", "build/server/main.js"]
+    environment:
+      ABSOLUTE_DESK_ENV: development
+      ABSOLUTE_DESK_PUBLIC_BASE_URL: http://desk:3000
+      ABSOLUTE_DESK_DATABASE_URL: postgres://test:test@db:5432/absolute_desk
+      ABSOLUTE_DESK_OIDC_TENANT_ID: 11111111-2222-3333-4444-555555555555
+      ABSOLUTE_DESK_OIDC_ISSUER: http://mock-idp:4010/11111111-2222-3333-4444-555555555555/v2.0
+      ABSOLUTE_DESK_OIDC_ALLOW_INSECURE_ISSUER: "true"
+      ABSOLUTE_DESK_OIDC_CLIENT_ID: absolute-desk-dev
+      ABSOLUTE_DESK_OIDC_CLIENT_SECRET: dev-only-secret
+      ABSOLUTE_DESK_BOOTSTRAP_ADMIN_OBJECT_IDS: 00000000-0000-4000-8000-00000000ad01
+      ABSOLUTE_DESK_DATA_DIR: /tmp/data
+      ABSOLUTE_DESK_RUN_WORKER_IN_APP: "true"
+      ABSOLUTE_DESK_RATE_LIMIT_PER_MINUTE: "20000"
+      ABSOLUTE_DESK_AUTH_RATE_LIMIT_PER_MINUTE: "1000"
+    depends_on:
+      db: { condition: service_healthy }
+      mock-idp: { condition: service_started }
+
+  runner:
+    <<: *test-image
+    command: ["npm", "test"]
+    environment:
+      ABSOLUTE_DESK_TEST_DATABASE_URL: postgres://test:test@db:5432/postgres
+      E2E_BASE_URL: http://desk:3000
+    depends_on:
+      db: { condition: service_healthy }
+
+secrets:
+  # Optional extra CA bundle for TLS-inspecting proxies during the image build; empty by default.
+  extra_ca:
+    file: ${EXTRA_CA_FILE:-/dev/null}

@@ -1,0 +1,7 @@
+73.9 105.4 595 /api/v1/notifications/unread-count
+148.0 207.5 599 /api/v1/tickets?scope=team&pageSize=25
+155.9 210.6 600 /api/v1/tickets?scope=team&status=open&sort=priority&dir=asc&page=20
+128.3 172.3 594 /api/v1/tickets?scope=mine
+149.2 197.7 601 /api/v1/tickets?scope=all&q=synthetic&pageSize=25
+164.5 212.6 595 /api/v1/dashboard
+TOTAL requests 3584 errors 0 p50 143.7 p95 200.5 p99 237.3 rps 179

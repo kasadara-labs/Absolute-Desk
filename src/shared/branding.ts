@@ -92,6 +92,19 @@ export const DEFAULT_BRANDING: BrandingConfig = {
 };
 
 /** Fields exposed before sign-in. Nothing here may be sensitive. */
+/**
+ * Product logo set shipped with the web build under /brand/. Served only while the published branding
+ * keeps the product name and has no uploaded assets, so a renamed deployment never shows the product logo.
+ */
+export const PRODUCT_ASSETS: Readonly<Partial<Record<BrandAssetSlot, string>>> = {
+  logo: '/brand/logo-light.png',
+  logoDark: '/brand/logo-dark.png',
+  logoCompact: '/brand/mark-light.png',
+  favicon: '/brand/favicon-light.ico',
+  touchIcon: '/brand/touch-icon.png',
+};
+export const PRODUCT_FAVICON_DARK = '/brand/favicon-dark.ico';
+
 export interface PublicBranding {
   version: number;
   identity: BrandingConfig['identity'];

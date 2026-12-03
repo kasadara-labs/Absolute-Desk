@@ -1,13 +1,14 @@
-import { branding } from '../lib/branding.js';
+import { branding, brandLogos } from '../lib/branding.js';
 import { h } from '../lib/dom.js';
 import { alert, linkButton } from '../lib/ui.js';
 
 function card(...children: Array<Node | null>): HTMLElement {
   const b = branding();
+  const logos = brandLogos('ad-signin-logo', '');
   return h('div', { class: 'ad-signin' },
     h('main', { class: 'ad-signin-card' },
-      b.assets.logo ? h('img', { src: b.assets.logo, alt: b.identity.appName }) : null,
-      h('h1', { class: 'ad-page-title' }, b.identity.appName),
+      ...logos,
+      h('h1', { class: logos.length ? 'ad-sr-only' : 'ad-page-title' }, b.identity.appName),
       b.identity.tagline ? h('p', { class: 'ad-muted' }, b.identity.tagline) : null,
       b.assets.loginBackground ? h('img', { src: b.assets.loginBackground, alt: '', class: 'ad-signin-art' }) : null,
       ...children,

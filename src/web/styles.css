@@ -33,6 +33,7 @@ h1, h2, h3, h4 { line-height: var(--aui-line-height-tight); margin: 0; }
 .ad-topbar-spacer { flex: 1; }
 .ad-brand { min-width: 0; display: inline-flex; align-items: center; gap: var(--aui-space-2); text-decoration: none; color: var(--aui-color-text); font-weight: var(--aui-font-weight-semibold); font-size: var(--aui-font-size-lg); }
 .ad-brand-logo { max-height: 32px; max-width: 200px; display: block; }
+[data-aui-theme$="-dark"] .ad-logo-light, :root:not([data-aui-theme$="-dark"]) .ad-logo-dark { display: none; }
 .ad-brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ad-brand-mark { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--aui-radius-md); background: var(--aui-color-primary); color: var(--aui-color-on-primary); font-weight: var(--aui-font-weight-bold); }
 .ad-icon-link { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--aui-radius-md); color: var(--aui-color-text); }
@@ -127,6 +128,7 @@ h1, h2, h3, h4 { line-height: var(--aui-line-height-tight); margin: 0; }
 .ad-signin-card { width: min(440px, 100%); padding: var(--aui-space-8); background: var(--aui-color-surface); border: 1px solid var(--aui-color-border); border-radius: var(--aui-radius-lg); display: grid; gap: var(--aui-space-4); text-align: center; }
 .ad-signin-card > * { margin: 0; }
 .ad-signin-card img { max-width: 220px; max-height: 64px; margin: 0 auto; }
+.ad-signin-card img.ad-signin-logo { max-width: min(100%, 320px); max-height: 52px; }
 .ad-signin-art { max-width: 100%; max-height: 180px; object-fit: contain; border-radius: var(--aui-radius-md); }
 
 /* Branding preview */

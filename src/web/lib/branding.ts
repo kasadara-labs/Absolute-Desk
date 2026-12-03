@@ -1,8 +1,9 @@
 import { configureAbsoluteUI } from '@absoluteui/core';
 import { registerTheme, startThemeRuntime } from '@absoluteui/theme';
 import { deriveFamily, familyToThemes } from '@absoluteui/theme/designer';
-import type { PublicBranding } from '../../shared/branding.js';
+import { PRODUCT_ASSETS, PRODUCT_FAVICON_DARK, type PublicBranding } from '../../shared/branding.js';
 import { get } from './api.js';
+import { h } from './dom.js';
 import { getTimezone } from './format.js';
 
 let current: PublicBranding | null = null;
@@ -56,18 +57,31 @@ function applyDocumentMetadata(b: PublicBranding): void {
     document.head.append(desc);
   }
   desc.content = b.metadata.description;
-  for (const [rel, slot] of [['icon', 'favicon'], ['apple-touch-icon', 'touchIcon']] as const) {
-    const href = b.assets[slot];
-    let link = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
-    if (href) {
-      if (!link) {
-        link = document.createElement('link');
-        link.rel = rel;
-        document.head.append(link);
-      }
-      link.href = href;
-    } else link?.remove();
+  for (const old of document.head.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')) old.remove();
+  const icons: Array<[string, string | undefined, string?]> = b.assets.favicon === PRODUCT_ASSETS.favicon
+    ? [['icon', b.assets.favicon, '(prefers-color-scheme: light)'], ['icon', PRODUCT_FAVICON_DARK, '(prefers-color-scheme: dark)']]
+    : [['icon', b.assets.favicon]];
+  icons.push(['apple-touch-icon', b.assets.touchIcon]);
+  for (const [rel, href, media] of icons) {
+    if (!href) continue;
+    const link = document.createElement('link');
+    link.rel = rel;
+    link.href = href;
+    if (media) link.media = media;
+    document.head.append(link);
   }
+}
+
+/** Brand logo images; with a dark-theme variant both are rendered and CSS shows the one matching the active theme. */
+export function brandLogos(className: string, alt: string): HTMLImageElement[] {
+  const b = current!;
+  const light = b.assets.logo ?? b.assets.logoDark;
+  if (!light) return [];
+  if (!b.assets.logoDark || light === b.assets.logoDark) return [h('img', { src: light, alt, class: className })];
+  return [
+    h('img', { src: light, alt, class: `${className} ad-logo-light` }),
+    h('img', { src: b.assets.logoDark, alt, class: `${className} ad-logo-dark` }),
+  ];
 }
 
 export function setThemePreference(mode: 'system' | 'light' | 'dark'): void {

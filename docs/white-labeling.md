@@ -16,6 +16,10 @@ The same image serves any organizational brand. Branding is data in PostgreSQL p
 
 Seed colors are expanded by the Absolute UI Theme Designer engine into full light, dark and high-contrast themes. The server runs the same engine's WCAG 2.2 AA compliance assessment and rejects combinations that fail. Users may still choose light, dark or system mode in their profile.
 
+### Product logo
+
+The Absolute Desk logo set ships with the application under `/brand/` (light and dark horizontal logos, compact mark, light and dark favicons, touch icon). It is shown only while the published branding keeps the application name "Absolute Desk" and has no uploaded assets. Uploading any asset, or changing the application name, replaces the whole product set, so the product logo never appears beside an organization's own logo or name. With a dark-theme logo, the header and sign-in page switch logos with the active theme.
+
 Not brandable through the UI (deployment settings): public hostname and URL, TLS, Entra redirect URIs, ticket number prefix, SMTP sender address. The Microsoft sign-in page is branded in Entra ID (Company branding).
 
 ## Lifecycle

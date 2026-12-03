@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   root: 'src/web',
-  publicDir: false,
+  publicDir: 'public',
   build: {
     outDir: '../../build/web',
     emptyOutDir: true,

@@ -1,7 +1,7 @@
 import { FileUpload } from '@absoluteui/components/file-upload';
 import { Tabs } from '@absoluteui/components/tabs';
 import { applyTheme } from '@absoluteui/theme';
-import { BRAND_ASSET_SLOTS, BRAND_SEED_NAMES, type BrandingConfig } from '../../shared/branding.js';
+import { BRAND_ASSET_SLOTS, BRAND_SEED_NAMES, DEFAULT_BRANDING, PRODUCT_ASSETS, type BrandingConfig } from '../../shared/branding.js';
 import { api, ApiError, del, get, post, put } from '../lib/api.js';
 import { applyBrandTheme, loadBranding } from '../lib/branding.js';
 import { h } from '../lib/dom.js';
@@ -132,9 +132,17 @@ export async function renderBranding(main: HTMLElement, _m: RouteMatch): Promise
     const fam = applyBrandTheme(c as never);
     applyTheme(previewMode === 'dark' ? `${fam}-dark` : fam, { target: preview, density: c.theme.density });
     preview.classList.toggle('ad-preview-mobile', previewMode === 'mobile');
-    const logo = assets.logo ? h('img', { src: `/api/v1/branding/assets/${assets.logo}`, alt: '', height: '28' }) : h('span', { class: 'ad-brand-mark' }, c.identity.shortName.slice(0, 1));
+    // Mirrors the live header: product logo only for the unrenamed default brand with no uploads.
+    const url = (id?: string) => (id ? `/api/v1/branding/assets/${id}` : undefined);
+    const product = Object.keys(assets).length === 0 && c.identity.appName === DEFAULT_BRANDING.identity.appName;
+    const src = previewMode === 'dark'
+      ? (product ? PRODUCT_ASSETS.logoDark : url(assets.logoDark ?? assets.logo))
+      : (product ? PRODUCT_ASSETS.logo : url(assets.logo ?? assets.logoDark));
+    const mark = src
+      ? [h('img', { src, alt: c.identity.appName, height: '28' })]
+      : [h('span', { class: 'ad-brand-mark' }, c.identity.shortName.slice(0, 1)), h('strong', {}, c.identity.appName)];
     preview.replaceChildren(
-      h('div', { class: 'ad-preview-bar' }, logo, h('strong', {}, c.identity.appName), h('span', { class: 'ad-muted' }, c.identity.tagline)),
+      h('div', { class: 'ad-preview-bar' }, ...mark, h('span', { class: 'ad-muted' }, c.identity.tagline)),
       h('div', { class: 'ad-preview-frame' },
         h('h3', {}, 'Laptop does not start'), h('div', { class: 'ad-badges' }, statusBadge('in_progress'), badge('P2 High', 'warning'), badge('Resolved', 'success')),
         h('p', {}, 'Body text on the page background. ', h('a', { href: '#' }, 'A link')),

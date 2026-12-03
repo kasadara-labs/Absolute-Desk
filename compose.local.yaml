@@ -1,0 +1,61 @@
+# Local evaluation on a workstation (Docker Engine on Linux or WSL2).
+# Uses the TEST-ONLY sign-in page instead of Microsoft Entra ID. Never use this file in production.
+#
+#   docker compose -f compose.local.yaml up -d --build
+#   open http://localhost:3000  and pick a demo user ("Asha Admin" is the administrator)
+#   docker compose -f compose.local.yaml down        # stop (add -v to delete the data)
+#
+# The app and the sign-in page use host networking so that the browser and the app reach the
+# sign-in page at the same address (http://localhost:4010). WSL2 forwards localhost to Windows.
+name: absolute-desk-local
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:18.7-alpine}
+    environment: { POSTGRES_USER: desk, POSTGRES_PASSWORD: local-only, POSTGRES_DB: absolute_desk }
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: [db-data:/var/lib/postgresql]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U desk"], interval: 3s, retries: 30 }
+    restart: unless-stopped
+
+  mock-idp:
+    build: { context: ., target: mockidp, secrets: [extra_ca] }
+    image: absolute-desk-mockidp:local
+    network_mode: host
+    environment:
+      MOCK_IDP_HOST: 127.0.0.1
+      MOCK_IDP_PORT: "4010"
+    restart: unless-stopped
+
+  desk:
+    build: { context: ., target: runtime, secrets: [extra_ca] }
+    image: absolute-desk:local
+    network_mode: host
+    environment:
+      ABSOLUTE_DESK_ENV: development
+      ABSOLUTE_DESK_HOST: 127.0.0.1
+      ABSOLUTE_DESK_PORT: "3000"
+      ABSOLUTE_DESK_PUBLIC_BASE_URL: http://localhost:3000
+      ABSOLUTE_DESK_DATABASE_URL: postgres://desk:local-only@127.0.0.1:55432/absolute_desk
+      ABSOLUTE_DESK_OIDC_TENANT_ID: 11111111-2222-3333-4444-555555555555
+      ABSOLUTE_DESK_OIDC_ISSUER: http://127.0.0.1:4010/11111111-2222-3333-4444-555555555555/v2.0
+      ABSOLUTE_DESK_OIDC_ALLOW_INSECURE_ISSUER: "true"
+      ABSOLUTE_DESK_OIDC_CLIENT_ID: absolute-desk-dev
+      ABSOLUTE_DESK_OIDC_CLIENT_SECRET: dev-only-secret
+      ABSOLUTE_DESK_BOOTSTRAP_ADMIN_OBJECT_IDS: 00000000-0000-4000-8000-00000000ad01
+      ABSOLUTE_DESK_RUN_WORKER_IN_APP: "true"
+      ABSOLUTE_DESK_LOG_LEVEL: info
+    volumes: [desk-data:/data]
+    depends_on:
+      db: { condition: service_healthy }
+      mock-idp: { condition: service_started }
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  desk-data:
+
+secrets:
+  # Optional extra CA bundle for TLS-inspecting corporate proxies during the build; empty by default.
+  extra_ca:
+    file: ${EXTRA_CA_FILE:-/dev/null}

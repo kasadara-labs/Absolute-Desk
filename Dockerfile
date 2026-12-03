@@ -28,6 +28,18 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 COPY . .
 RUN npm run build
 
+# Local evaluation only: the test sign-in page (mock identity provider). Never used in production.
+FROM ${NODE_IMAGE} AS mockidp
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=secret,id=extra_ca,required=false \
+    if [ -s /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi; \
+    npm ci --ignore-scripts --no-audit --no-fund
+COPY tsconfig.base.json tsconfig.tests.json ./
+COPY tests/support ./tests/support
+USER node
+CMD ["npx", "tsx", "tests/support/run-mock-idp.ts"]
+
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production \
     ABSOLUTE_DESK_DATA_DIR=/data

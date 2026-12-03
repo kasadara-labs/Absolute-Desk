@@ -29,16 +29,17 @@ Part of the Absolute product family by Kasadara.
 | `docs` | Architecture, deployment, operations, white-labeling, testing, plan, decisions, status, release readiness |
 | `dist` | Production deployment kit: Compose file, NGINX, backups, secrets helper, sample brands, SBOM, notices |
 
-## Quick start (evaluation with the test identity provider)
+## Quick start on a workstation (Linux or WSL2, test sign-in)
 
-Requires only Docker Engine with the Compose plugin.
+Requires only Docker Engine with the Compose plugin. Sign-in uses a test-only page with demo users instead of Microsoft Entra ID.
 
 ```sh
-docker compose -f compose.test.yaml build
-docker compose -f compose.test.yaml up -d desk
+git clone -b feat/foundation https://github.com/kasadara-labs/Absolute-Desk.git
+cd Absolute-Desk
+docker compose -f compose.local.yaml up -d --build
 ```
 
-The test stack is reachable inside its Docker network at `http://desk:3000` and is meant for automated tests. For interactive evaluation on a workstation, see "Local development" in [docs/testing.md](docs/testing.md).
+Open http://localhost:3000, choose "Sign in", then pick a demo user. "Asha Admin" is the administrator; "Arjun Agent", "Meera Manager", "Ravi Employee" and "Priya Employee" start as employees (assign roles and teams in Administration). Stop with `docker compose -f compose.local.yaml down` (add `-v` to delete the data).
 
 ## Production deployment
 

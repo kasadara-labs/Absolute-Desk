@@ -11,3 +11,5 @@ data
 backups
 dist
 docs
+assets
+src/website

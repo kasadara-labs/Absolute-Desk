@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absolute Desk - One Desk. Every Solution.</title>
+<meta name="description" content="Absolute Desk is a self-hosted enterprise service management platform that simplifies organizational support, streamlines service delivery and establishes accountability.">
+<meta name="theme-color" content="#F8FAFC">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="assets/favicon.ico">
+<link rel="preload" href="assets/fonts/noto-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/noto-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/noto-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/noto-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/noto-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/noto-sans-latin-700-normal.woff2) format("woff2")}
+
+@property --angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+
+:root{
+  --font:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --blue:#1E40AF; --blue-600:#2563EB; --blue-100:#DBEAFE; --blue-50:#EFF6FF;
+  --teal:#0D9488; --teal-700:#0F766E; --teal-100:#CCFBF1; --teal-50:#F0FDFA;
+  --slate:#334155; --muted:#5B6B80; --border:#E2E8F0; --border-strong:#CBD5E1;
+  --canvas:#F8FAFC; --surface:#FFFFFF; --text:#0F172A;
+  --p1:#DC2626; --p2:#EA580C; --p3:#CA8A04; --p4:#2563EB;
+  --r-sm:6px; --r-md:10px; --r-lg:16px; --r-xl:24px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  --shadow-md:0 8px 24px -8px rgba(15,23,42,.14);
+  --shadow-lg:0 24px 60px -20px rgba(30,64,175,.28);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --max:1180px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font-family:var(--font);font-size:16px;line-height:1.6;color:var(--text);background:var(--canvas);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--blue)}
+h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.02em}
+p{margin:0}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:8px 16px;border-radius:var(--r-sm);z-index:100}
+.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--blue-600);outline-offset:3px;border-radius:4px}
+
+/* ---------- Header ---------- */
+.hdr{position:sticky;top:0;z-index:50;transition:background .3s,box-shadow .3s,backdrop-filter .3s}
+.hdr.scrolled{background:rgba(255,255,255,.8);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);box-shadow:0 1px 0 var(--border)}
+.hdr .wrap{display:flex;align-items:center;justify-content:flex-start;height:72px;gap:24px}
+.brand img{height:34px;width:auto}
+.nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+.nav a{color:var(--slate);text-decoration:none;font-weight:500;font-size:15px;padding:8px 12px;border-radius:var(--r-sm);position:relative}
+.nav a:not(.btn)::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav a:not(.btn):hover::after{transform:scaleX(1)}
+.menu-btn{display:none;background:none;border:1px solid var(--border-strong);border-radius:var(--r-sm);width:44px;height:44px;cursor:pointer}
+.menu-btn span{display:block;width:18px;height:2px;background:var(--text);margin:4px auto;transition:transform .3s}
+
+.gh{display:grid;place-items:center;width:42px;height:42px;padding:0!important;border-radius:50%!important;color:var(--text)!important;border:1px solid var(--border-strong);background:var(--surface);transition:transform .35s var(--ease),color .3s,border-color .3s,box-shadow .3s}
+.gh svg{width:20px;height:20px}
+.gh:hover{transform:translateY(-2px) rotate(-8deg);color:var(--blue)!important;border-color:var(--blue);box-shadow:var(--shadow-md)}
+.hdr .gh{margin-left:-12px;flex:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gh-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--slate);text-decoration:none;transition:color .25s}
+.gh-link svg{width:18px;height:18px;transition:transform .4s var(--ease)}
+.gh-link:hover{color:var(--blue)}
+.gh-link:hover svg{transform:rotate(-12deg) scale(1.1)}
+.btn svg.gm{width:18px;height:18px}
+.btn:hover svg.gm{transform:rotate(-10deg)}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--font);padding:14px 22px;border-radius:999px;text-decoration:none;border:1px solid transparent;cursor:pointer;position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s,background .25s}
+.btn svg{width:18px;height:18px;transition:transform .3s var(--ease)}
+.btn:hover svg{transform:translateX(4px)}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 8px 20px -8px rgba(30,64,175,.6)}
+.btn-primary::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);transition:transform .7s var(--ease)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 28px -10px rgba(30,64,175,.7)}
+.btn-primary:hover::before{transform:translateX(100%)}
+.btn-ghost{background:var(--surface);color:var(--text);border-color:var(--border-strong)}
+.btn-ghost:hover{transform:translateY(-2px);border-color:var(--blue);color:var(--blue)}
+.nav .btn{padding:10px 18px;font-size:14px;color:#fff}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;padding:56px 0 96px;overflow:hidden}
+.aurora{position:absolute;inset:-20% -10% auto -10%;height:900px;pointer-events:none;z-index:-1}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.blob.b1{width:520px;height:520px;background:#BFDBFE;left:-60px;top:40px}
+.blob.b2{width:460px;height:460px;background:#99F6E4;right:4%;top:120px;animation-duration:26s;animation-delay:-6s;opacity:.45}
+.blob.b3{width:380px;height:380px;background:#C7D2FE;left:42%;top:-80px;animation-duration:30s;animation-delay:-12s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,-40px) scale(1.08)}66%{transform:translate(-40px,50px) scale(.94)}100%{transform:translate(30px,20px) scale(1.04)}}
+.grid-bg{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,#000 20%,transparent 75%);opacity:.6}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--blue);background:rgba(255,255,255,.8);border:1px solid var(--blue-100);padding:6px 14px 6px 10px;border-radius:999px;box-shadow:var(--shadow-sm)}
+.pulse{position:relative;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--teal);animation:ping 2s var(--ease) infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(3);opacity:0}}
+.hero h1{font-size:clamp(44px,6.4vw,78px);font-weight:700;margin:22px 0 20px;letter-spacing:-.035em}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.08em}
+.hero h1 .line > span{display:inline-block;animation:rise 1s var(--ease) both}
+.hero h1 .line:nth-child(2) > span{animation-delay:.12s}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+.grad{background:linear-gradient(90deg,var(--blue) 0%,var(--blue-600) 30%,var(--teal) 60%,var(--blue) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise 1s var(--ease) .12s both,shift 8s linear infinite}
+@keyframes shift{to{background-position:-250% 0}}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--slate);max-width:560px;animation:fadeUp .9s var(--ease) .3s both}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;animation:fadeUp .9s var(--ease) .42s both}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px;padding:0;list-style:none;animation:fadeUp .9s var(--ease) .54s both}
+.chips li{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--slate);background:var(--surface);border:1px solid var(--border);padding:6px 12px;border-radius:999px}
+.chips svg{width:14px;height:14px;color:var(--teal)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* hero visual */
+.stage{position:relative;perspective:1400px;animation:fadeUp 1.1s var(--ease) .35s both}
+.ticket{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;box-shadow:var(--shadow-lg);transform:rotateY(-8deg) rotateX(4deg);transition:transform .8s var(--ease);animation:bob 7s ease-in-out infinite}
+.stage:hover .ticket{transform:rotateY(0) rotateX(0)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.t-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.t-id{font:600 13px/1 var(--font);color:var(--muted);font-variant-numeric:tabular-nums}
+.badge{font:600 12px/1 var(--font);padding:6px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.badge.p2{color:#9A3412;background:#FFEDD5}
+.badge.p2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--p2)}
+.t-title{font-size:20px;font-weight:600;margin-bottom:6px}
+.t-meta{font-size:13px;color:var(--muted);margin-bottom:22px}
+.track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:8px 0 10px}
+.track::before,.track .fill{content:"";position:absolute;top:9px;left:12.5%;right:12.5%;height:3px;border-radius:3px;background:var(--border)}
+.track .fill{right:auto;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));animation:fill 10s var(--ease) infinite}
+@keyframes fill{0%,8%{width:0}25%,33%{width:25%}50%,58%{width:50%}75%,94%{width:75%}100%{width:0}}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--muted);text-align:center}
+.node i{width:21px;height:21px;border-radius:50%;background:var(--surface);border:3px solid var(--border-strong);z-index:1;animation:10s var(--ease) infinite}
+.node:nth-child(2) i{animation-name:n1}.node:nth-child(3) i{animation-name:n2}.node:nth-child(4) i{animation-name:n3}.node:nth-child(5) i{animation-name:n4}
+@keyframes n1{0%,96%{border-color:var(--blue);background:var(--blue)}100%{border-color:var(--blue);background:var(--blue)}}
+@keyframes n2{0%,24%{border-color:var(--border-strong);background:var(--surface)}25%,96%{border-color:var(--blue);background:var(--blue)}100%{border-color:var(--border-strong);background:var(--surface)}}
+@keyframes n3{0%,49%{border-color:var(--border-strong);background:var(--surface)}50%,96%{border-color:var(--blue-600);background:var(--blue-600)}100%{border-color:var(--border-strong);background:var(--surface)}}
+@keyframes n4{0%,74%{border-color:var(--border-strong);background:var(--surface);transform:scale(1)}75%{transform:scale(1.35)}78%,96%{border-color:var(--teal);background:var(--teal);transform:scale(1)}100%{border-color:var(--border-strong);background:var(--surface)}}
+.status{position:relative;height:28px;margin:18px 0 20px}
+.status span{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:5px 12px;border-radius:var(--r-sm);opacity:0;animation:sw 10s var(--ease) infinite both}
+.status span:nth-child(1){color:var(--blue);background:var(--blue-50)}
+.status span:nth-child(2){color:var(--blue);background:var(--blue-50);animation-name:sw2}
+.status span:nth-child(3){color:#1D4ED8;background:var(--blue-50);animation-name:sw3}
+.status span:nth-child(4){color:var(--teal-700);background:var(--teal-50);animation-name:sw4}
+@keyframes sw{0%,22%{opacity:1;transform:none}25%,100%{opacity:0;transform:translateY(-8px)}}
+@keyframes sw2{0%,24%{opacity:0;transform:translateY(8px)}27%,47%{opacity:1;transform:none}50%,100%{opacity:0;transform:translateY(-8px)}}
+@keyframes sw3{0%,49%{opacity:0;transform:translateY(8px)}52%,72%{opacity:1;transform:none}75%,100%{opacity:0;transform:translateY(-8px)}}
+@keyframes sw4{0%,74%{opacity:0;transform:translateY(8px)}77%,95%{opacity:1;transform:none}100%{opacity:0}}
+.sla{display:grid;gap:12px;padding-top:18px;border-top:1px dashed var(--border-strong)}
+.sla-row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;font-size:13px;color:var(--slate)}
+.sla-row b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
+.bar{height:8px;border-radius:8px;background:var(--canvas);overflow:hidden;border:1px solid var(--border)}
+.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--teal),#2DD4BF);transform-origin:left;animation:grow 10s var(--ease) infinite}
+.bar.b2 i{background:linear-gradient(90deg,var(--blue),var(--blue-600));animation-name:grow2}
+@keyframes grow{0%{transform:scaleX(0)}20%,96%{transform:scaleX(.3)}100%{transform:scaleX(0)}}
+@keyframes grow2{0%{transform:scaleX(0)}75%,96%{transform:scaleX(.62)}100%{transform:scaleX(0)}}
+.float{position:absolute;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px;font-size:13px;font-weight:500;box-shadow:var(--shadow-md);white-space:nowrap}
+.float .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+.float .ic svg{width:16px;height:16px}
+.float small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.f1{top:-48px;left:-28px;animation:hover1 6s ease-in-out infinite}
+.f1 .ic{background:var(--teal-50);color:var(--teal-700)}
+.f2{bottom:-34px;right:-22px;animation:hover1 7s ease-in-out -2s infinite}
+.f2 .ic{background:var(--blue-50);color:var(--blue)}
+@keyframes hover1{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1deg)}}
+.caption{margin-top:56px;text-align:center;font-size:12px;color:var(--muted)}
+
+/* ---------- Marquee ---------- */
+.marquee{border-block:1px solid var(--border);background:var(--surface);padding:18px 0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.marquee-track{display:flex;gap:48px;width:max-content;animation:scroll 40s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{display:flex;align-items:center;gap:12px;font-weight:600;color:var(--slate);white-space:nowrap}
+.marquee-track span::before{content:"";width:8px;height:8px;border-radius:2px;background:linear-gradient(135deg,var(--blue),var(--teal));transform:rotate(45deg)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ---------- Sections ---------- */
+section{position:relative}
+.sec{padding:112px 0}
+.sec-head{max-width:720px;margin-bottom:56px}
+.sec-head.center{margin-inline:auto;text-align:center}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-700);margin-bottom:14px;display:inline-flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:24px;height:2px;background:currentColor}
+.sec-head.center .kicker::after{content:"";width:24px;height:2px;background:currentColor}
+h2{font-size:clamp(32px,4vw,48px);font-weight:700;margin-bottom:18px}
+.sub{font-size:18px;color:var(--slate)}
+
+/* reveal */
+.js .rv{opacity:0;transform:translateY(32px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
+.js .rv.in{opacity:1;transform:none}
+.js .rv-scale{opacity:0;transform:scale(.92);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--d,0) * 70ms)}
+.js .rv-scale.in{opacity:1;transform:none}
+
+/* ---------- Story / converge ---------- */
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.story p + p{margin-top:16px}
+.story .sub{font-size:17px}
+.promise{margin-top:28px;padding:20px 22px;border-left:4px solid var(--teal);background:var(--surface);border-radius:0 var(--r-md) var(--r-md) 0;font-weight:600;box-shadow:var(--shadow-sm)}
+.converge{position:relative;aspect-ratio:1/0.9;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow-md);overflow:hidden}
+.converge svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.converge .lines path{fill:none;stroke:var(--blue-600);stroke-width:2;stroke-dasharray:6 10;opacity:.5;animation:dash 1.6s linear infinite}
+.converge .lines path:nth-child(even){stroke:var(--teal)}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.src{position:absolute;display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--canvas);border:1px solid var(--border-strong);border-radius:999px;font-size:13px;font-weight:600;color:var(--slate);animation:hover1 6s ease-in-out infinite}
+.src svg{width:16px;height:16px;color:var(--muted)}
+.s1{top:9%;left:6%}.s2{top:9%;right:6%;animation-delay:-1.5s}.s3{bottom:9%;left:6%;animation-delay:-3s}.s4{bottom:9%;right:6%;animation-delay:-4.5s}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;gap:8px;padding:22px 26px;background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--blue-100);box-shadow:var(--shadow-lg);text-align:center}
+.hub img{width:56px;height:56px}
+.hub b{font-size:15px}
+.hub::before,.hub::after{content:"";position:absolute;inset:-14px;border-radius:calc(var(--r-lg) + 14px);border:2px solid var(--blue-600);opacity:0;animation:ring 3s var(--ease) infinite}
+.hub::after{animation-delay:1.5s;border-color:var(--teal)}
+@keyframes ring{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1.25);opacity:0}}
+.packet{position:absolute;top:0;left:0;offset-anchor:50% 50%;width:10px;height:10px;border-radius:50%;background:var(--blue-600);box-shadow:0 0 0 4px rgba(37,99,235,.15);offset-rotate:0deg;animation:travel 3.2s var(--ease) infinite}
+@keyframes travel{0%{offset-distance:0%;opacity:0}12%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.packet.k2{background:var(--teal);box-shadow:0 0 0 4px rgba(13,148,136,.15);animation-delay:-.8s}
+.packet.k3{animation-delay:-1.6s}
+.packet.k4{background:var(--teal);box-shadow:0 0 0 4px rgba(13,148,136,.15);animation-delay:-2.4s}
+
+/* ---------- DESK values ---------- */
+.values{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.val{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px 24px 26px;overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s,border-color .45s}
+.val:hover{transform:translateY(-8px);box-shadow:var(--shadow-lg);border-color:var(--blue-100)}
+.val .letter{font-size:96px;font-weight:700;line-height:.9;letter-spacing:-.05em;background:linear-gradient(160deg,var(--blue) 0%,var(--teal) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;transition:transform .6s var(--ease)}
+.val:hover .letter{transform:scale(1.08) rotate(-4deg)}
+.val h3{font-size:19px;margin:18px 0 8px}
+.val p{font-size:15px;color:var(--slate)}
+.val::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,var(--blue),var(--teal));transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.val:hover::after{transform:scaleX(1)}
+
+/* ---------- Features ---------- */
+.alt{background:var(--surface);border-block:1px solid var(--border)}
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.feat{position:relative;padding:26px 24px;border-radius:var(--r-lg);background:var(--canvas);border:1px solid var(--border);transition:transform .45s var(--ease),background .45s,box-shadow .45s;isolation:isolate}
+.feat::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--blue-600),var(--teal));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .45s}
+.feat:hover{transform:translateY(-6px);background:var(--surface);box-shadow:var(--shadow-md)}
+.feat:hover::before{opacity:1}
+.fi{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--blue-50);color:var(--blue);margin-bottom:18px;transition:transform .5s var(--ease),background .5s,color .5s}
+.feat:nth-child(even) .fi{background:var(--teal-50);color:var(--teal-700)}
+.feat:hover .fi{transform:rotate(-8deg) scale(1.1);background:var(--blue);color:#fff}
+.feat:nth-child(even):hover .fi{background:var(--teal);color:#fff}
+.fi svg{width:24px;height:24px;stroke-dasharray:80;stroke-dashoffset:0}
+.feat:hover .fi svg{animation:draw 1s var(--ease)}
+@keyframes draw{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}
+.feat h3{font-size:17px;margin-bottom:8px}
+.feat p{font-size:14.5px;color:var(--slate)}
+
+/* ---------- Workflow ---------- */
+.flow{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;padding:12px 0 8px}
+.flow-line{position:absolute;top:40px;left:calc(100%/12);right:calc(100%/12);height:4px;border-radius:4px;background:var(--border)}
+.flow-line::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--blue-600),var(--teal));transform:scaleX(0);transform-origin:left;transition:transform 2.2s var(--ease) .3s}
+.flow.in .flow-line::after{transform:scaleX(1)}
+.flow-dot{position:absolute;top:34px;left:calc(100%/12);width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--surface);border:4px solid var(--teal);box-shadow:0 0 0 6px rgba(13,148,136,.15);animation:run 7s var(--ease) infinite;opacity:0}
+.flow.in .flow-dot{opacity:1}
+@keyframes run{0%{left:calc(100%/12)}10%{left:calc(100%/12)}90%,100%{left:calc(100% - 100%/12)}}
+.stg{text-align:center;position:relative}
+.stg .num{width:64px;height:64px;margin:8px auto 16px;border-radius:18px;background:var(--surface);border:1px solid var(--border-strong);display:grid;place-items:center;color:var(--blue);position:relative;z-index:1;box-shadow:var(--shadow-sm);transition:transform .5s var(--ease),border-color .5s}
+.stg .num svg{width:26px;height:26px}
+.stg:last-child .num{color:var(--teal-700)}
+.stg:hover .num{transform:translateY(-6px) scale(1.06);border-color:var(--blue-600)}
+.stg h3{font-size:16px;margin-bottom:6px}
+.stg p{font-size:13.5px;color:var(--muted);max-width:170px;margin:0 auto}
+.flow-note{margin-top:40px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tag{font-size:13px;font-weight:500;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--slate)}
+
+/* ---------- Priority / SLA ---------- */
+.pri-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:30px;box-shadow:var(--shadow-sm)}
+.panel h3{font-size:20px;margin-bottom:6px}
+.panel > p{font-size:14.5px;color:var(--muted);margin-bottom:22px}
+.matrix{display:grid;grid-template-columns:110px repeat(3,1fr);gap:8px;font-size:13px}
+.matrix .h{font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:6px}
+.matrix .h.r{justify-content:flex-start}
+.cell{border-radius:var(--r-md);padding:14px 6px;text-align:center;font-weight:700;font-size:15px;transition:transform .3s var(--ease)}
+.cell:hover{transform:scale(1.07)}
+.cell small{display:block;font-weight:500;font-size:11.5px;opacity:.9}
+.P1{background:#FEE2E2;color:#991B1B}.P2{background:#FFEDD5;color:#9A3412}.P3{background:#FEF9C3;color:#854D0E}.P4{background:var(--blue-100);color:#1E3A8A}
+.sla-table{display:grid;gap:16px}
+.srow{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center}
+.srow .pill{font-weight:700;font-size:13px;padding:6px 0;border-radius:var(--r-sm);text-align:center}
+.srow .bars{display:grid;gap:6px}
+.sbar{display:grid;grid-template-columns:1fr 128px;gap:10px;align-items:center;font-size:12.5px;color:var(--slate)}
+.sbar .t{height:8px;border-radius:8px;background:var(--canvas);border:1px solid var(--border);overflow:hidden}
+.sbar .t i{display:block;height:100%;border-radius:8px;width:var(--w);transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--ease);transition-delay:calc(var(--d,0) * 120ms)}
+.sbar.resp .t i{background:var(--blue-600)}
+.sbar.res .t i{background:var(--teal)}
+.sla-table.in .sbar .t i{transform:scaleX(1)}
+.legend{display:flex;gap:18px;margin-top:18px;font-size:12.5px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:12px;height:6px;border-radius:3px;background:var(--blue-600)}
+.legend span:last-child::before{background:var(--teal)}
+.fine{margin-top:16px;font-size:12.5px;color:var(--muted)}
+
+/* ---------- Roles ---------- */
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.role{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px 24px;transition:transform .45s var(--ease),box-shadow .45s}
+.role:hover{transform:translateY(-6px);box-shadow:var(--shadow-md)}
+.role .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin-bottom:16px;background:conic-gradient(from var(--angle),var(--blue),var(--teal),var(--blue));animation:spin 6s linear infinite;padding:3px}
+.role .av span{width:100%;height:100%;border-radius:50%;background:var(--surface);display:grid;place-items:center;color:var(--blue)}
+.role .av svg{width:22px;height:22px}
+@keyframes spin{to{--angle:360deg}}
+.role h3{font-size:18px;margin-bottom:10px}
+.role ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.role li{font-size:14px;color:var(--slate);display:flex;gap:8px}
+.role li::before{content:"";flex:none;width:6px;height:6px;margin-top:9px;border-radius:50%;background:var(--teal)}
+
+/* ---------- Self-hosted ---------- */
+.host-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:center}
+.checks{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
+.checks li{display:flex;gap:12px;font-size:15.5px;color:var(--slate)}
+.checks .ck{flex:none;width:24px;height:24px;border-radius:50%;background:var(--teal-50);color:var(--teal-700);display:grid;place-items:center}
+.checks .ck svg{width:14px;height:14px}
+.arch{position:relative;display:grid;gap:0}
+.arch .ext{display:flex;justify-content:space-between;gap:16px}
+.box{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-md);font-size:14px;font-weight:600;box-shadow:var(--shadow-sm);transition:transform .35s var(--ease),border-color .35s}
+.box:hover{transform:translateY(-3px);border-color:var(--blue-600)}
+.box small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.box .bi{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--blue-50);color:var(--blue)}
+.box .bi svg{width:18px;height:18px}
+.box.out{border-style:dashed;background:var(--canvas)}
+.box.out .bi{background:var(--surface);color:var(--muted)}
+.conn{position:relative;height:40px;width:4px;margin:0 auto;border-radius:4px;background:repeating-linear-gradient(180deg,var(--blue-600) 0 6px,transparent 6px 12px);background-size:4px 24px;animation:flowv 1s linear infinite;opacity:.7}
+@keyframes flowv{to{background-position:0 24px}}
+.docker{position:relative;border:2px dashed var(--blue-100);border-radius:var(--r-xl);padding:30px 22px 22px;background:linear-gradient(180deg,rgba(239,246,255,.7),rgba(240,253,250,.6))}
+.docker > .lbl{position:absolute;top:-13px;left:22px;background:var(--canvas);padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.docker .app{border-color:var(--blue-600);box-shadow:0 0 0 6px rgba(37,99,235,.08)}
+.docker .row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.docker .row .box{flex-direction:column;align-items:flex-start;gap:8px}
+.fan{position:relative;height:40px}
+.fan i{position:absolute;top:0;width:4px;height:100%;border-radius:4px;background:repeating-linear-gradient(180deg,var(--teal) 0 6px,transparent 6px 12px);background-size:4px 24px;animation:flowv 1s linear infinite;opacity:.7}
+.fan i:nth-child(1){left:calc(100%/6)}.fan i:nth-child(2){left:50%}.fan i:nth-child(3){left:calc(100% - 100%/6)}
+.fan::before{content:"";position:absolute;top:0;left:calc(100%/6);right:calc(100%/6);height:4px;border-radius:4px;background:var(--teal);opacity:.5}
+
+/* ---------- Deploy ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:s}
+.step{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px 22px 24px;counter-increment:s;transition:transform .45s var(--ease),box-shadow .45s}
+.step:hover{transform:translateY(-6px);box-shadow:var(--shadow-md)}
+.step::before{content:counter(s,decimal-leading-zero);font-size:40px;font-weight:700;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px var(--blue-600);display:block;margin-bottom:10px;transition:color .4s}
+.step:hover::before{color:var(--blue-100)}
+.step h3{font-size:17px;margin-bottom:8px}
+.step p{font-size:14.5px;color:var(--slate)}
+.term{margin-top:36px;max-width:760px;margin-inline:auto;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-lg);box-shadow:var(--shadow-md);overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--canvas);font-size:12.5px;color:var(--muted)}
+.term-bar i{width:11px;height:11px;border-radius:50%;background:var(--border-strong)}
+.term-bar i:nth-child(1){background:#FCA5A5}.term-bar i:nth-child(2){background:#FCD34D}.term-bar i:nth-child(3){background:#86EFAC}
+.term-bar span{margin-left:8px}
+.term pre{margin:0;padding:20px 22px;font:14px/1.9 ui-monospace,"Cascadia Code",Consolas,monospace;color:var(--text);overflow-x:auto}
+.term .c{color:var(--muted)}
+.term .p{color:var(--teal-700);user-select:none}
+.js .term .ln{display:block;opacity:0;transform:translateX(-10px);transition:opacity .5s var(--ease),transform .5s var(--ease);transition-delay:calc(var(--d,0) * 260ms)}
+.js .term.in .ln{opacity:1;transform:none}
+.cursor{display:inline-block;width:9px;height:18px;vertical-align:-3px;background:var(--blue-600);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- Philosophy ---------- */
+.philo{padding:96px 0;text-align:center;overflow:hidden}
+.philo h2{font-size:clamp(30px,4.2vw,52px);margin:0}
+.rot{display:inline-grid;vertical-align:bottom;height:1.2em;overflow:hidden}
+.rot span{grid-area:1/1;animation:rot 18s var(--ease) infinite both;opacity:0;transform:translateY(100%)}
+.rot span:nth-child(2){animation-delay:3s}.rot span:nth-child(3){animation-delay:6s}.rot span:nth-child(4){animation-delay:9s}.rot span:nth-child(5){animation-delay:12s}.rot span:nth-child(6){animation-delay:15s}
+@keyframes rot{0%{opacity:0;transform:translateY(100%)}3%,14%{opacity:1;transform:none}17%,100%{opacity:0;transform:translateY(-100%)}}
+.philo .fixed{color:var(--muted);font-weight:600}
+
+/* ---------- CTA ---------- */
+.cta{padding:0 0 112px}
+.cta-card{position:relative;border-radius:calc(var(--r-xl) + 4px);padding:4px;background:conic-gradient(from var(--angle),var(--blue-100),var(--blue-600),var(--teal),#99F6E4,var(--blue-100));animation:spin 8s linear infinite}
+.cta-inner{position:relative;border-radius:var(--r-xl);background:linear-gradient(135deg,#FFFFFF 0%,var(--blue-50) 55%,var(--teal-50) 100%);padding:72px 48px;text-align:center;overflow:hidden}
+.cta-inner h2{margin-bottom:14px}
+.cta-inner .sub{max-width:620px;margin:0 auto 32px}
+.cta-inner .hero-cta{justify-content:center;animation:none;margin-top:0}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--teal);opacity:.5;animation:up 9s linear infinite}
+@keyframes up{0%{transform:translateY(0);opacity:0}10%{opacity:.6}100%{transform:translateY(-420px);opacity:0}}
+
+/* ---------- Footer ---------- */
+footer{border-top:1px solid var(--border);background:var(--surface);padding:56px 0 32px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+.foot img{height:32px;width:auto;margin-bottom:14px}
+.foot p{font-size:14px;color:var(--muted);max-width:360px}
+.foot h4{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--slate);margin:0 0 14px}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:14px}
+.foot li span{color:var(--muted)}
+.foot a{color:var(--text);text-decoration:none}
+.foot a:hover{color:var(--blue);text-decoration:underline}
+.legal{margin-top:40px;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1023px){
+  .hero-grid,.story-grid,.host-grid,.pri-grid{grid-template-columns:1fr;gap:56px}
+  .values,.features,.roles,.steps{grid-template-columns:repeat(2,1fr)}
+  .hero-visual{max-width:520px;margin:0 auto;width:100%}
+  .flow{grid-template-columns:repeat(3,1fr);row-gap:32px}
+  .flow-line,.flow-dot{display:none}
+  .foot{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .menu-btn{display:block;order:3}
+  .hdr .gh{order:2;margin-left:auto;margin-right:-12px}
+  .nav{position:absolute;top:72px;left:12px;right:12px;flex-direction:column;align-items:stretch;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:10px;box-shadow:var(--shadow-md);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .25s,transform .25s}
+  .nav.open{opacity:1;transform:none;pointer-events:auto}
+  .nav a{padding:12px}
+  .hdr.menu{background:rgba(255,255,255,.95)}
+  .sec{padding:80px 0}
+  .values,.features,.roles,.steps{grid-template-columns:1fr}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .matrix{grid-template-columns:84px repeat(3,1fr)}
+  .sbar{grid-template-columns:1fr 112px}
+  .f1{left:0}.f2{right:0}
+  .docker .row{grid-template-columns:1fr}
+  .fan{display:none}
+  .arch .ext{flex-direction:column}
+  .cta-inner{padding:56px 22px}
+  .foot{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .status span:nth-child(4),.rot span:nth-child(1){opacity:1!important;transform:none!important}
+  .js .rv,.js .rv-scale{opacity:1;transform:none}
+  .marquee-track{animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Absolute Desk home"><img src="assets/logo-horizontal.png" alt="Absolute Desk" width="560" height="90"></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+    <nav class="nav" id="nav" aria-label="Primary">
+      <a href="#why">Why</a>
+      <a href="#features">Features</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#self-hosted">Self-hosted</a>
+      <a href="#deploy">Deploy</a>
+      <a class="btn btn-primary" href="#deploy">Get started</a>
+    </nav>
+    <a class="gh" href="https://github.com/kasadara-labs/Absolute-Desk" rel="noopener" title="Absolute Desk on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg><span class="sr-only">GitHub</span></a>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="aurora" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="pulse" aria-hidden="true"></span>Release 0.1.0 - IT service management</span>
+      <h1><span class="line"><span>One Desk.</span></span><span class="line"><span class="grad">Every Solution.</span></span></h1>
+      <p class="lead">Absolute Desk is a self-hosted enterprise service management platform. Requests, incidents, approvals, SLAs and knowledge live in one place - on your infrastructure, under your control.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#deploy">Deploy Absolute Desk <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="https://github.com/kasadara-labs/Absolute-Desk" rel="noopener"><svg class="gm" aria-hidden="true"><use href="#i-github"/></svg>View on GitHub</a>
+      </div>
+      <ul class="chips" aria-label="Highlights">
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Self-hosted</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Docker-only deployment</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Microsoft Entra ID SSO</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>WCAG 2.2 AA target</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+    <div class="stage" aria-label="Illustration of a sample ticket moving from open to resolved">
+      <div class="ticket">
+        <div class="t-top"><span class="t-id">IT-2026-00042</span><span class="badge p2">P2 High</span></div>
+        <div class="t-title">VPN access for a new team member</div>
+        <div class="t-meta">Access Request - Network / VPN - Team impact</div>
+        <div class="track" aria-hidden="true">
+          <span class="fill"></span>
+          <div class="node"><i></i>Open</div>
+          <div class="node"><i></i>Approved</div>
+          <div class="node"><i></i>In progress</div>
+          <div class="node"><i></i>Resolved</div>
+        </div>
+        <div class="status" aria-hidden="true">
+          <span>Status: Open</span><span>Status: Assigned</span><span>Status: In Progress</span><span>Status: Resolved</span>
+        </div>
+        <div class="sla">
+          <div class="sla-row"><span>First response</span><div class="bar"><i></i></div><b>1 h target</b></div>
+          <div class="sla-row"><span>Resolution</span><div class="bar b2"><i></i></div><b>8 h target</b></div>
+        </div>
+      </div>
+      <div class="float f1" aria-hidden="true"><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span>Manager approved<small>Single-level approval</small></span></div>
+      <div class="float f2" aria-hidden="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span><span>Employee notified<small>In-app and email</small></span></div>
+    </div>
+      <p class="caption">Sample ticket for illustration. SLA targets shown are the suggested P2 defaults.</p>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Incident management</span><span>Service requests</span><span>Access requests</span><span>Manager approvals</span><span>SLA monitoring</span><span>Knowledge base</span><span>Service catalog</span><span>Asset references</span><span>Role-based dashboards</span><span>Operational reports</span><span>Audit trail</span><span>Employee feedback</span>
+    <span>Incident management</span><span>Service requests</span><span>Access requests</span><span>Manager approvals</span><span>SLA monitoring</span><span>Knowledge base</span><span>Service catalog</span><span>Asset references</span><span>Role-based dashboards</span><span>Operational reports</span><span>Audit trail</span><span>Employee feedback</span>
+  </div>
+</div>
+
+<!-- ============ STORY ============ -->
+<section class="sec" id="why">
+  <div class="wrap story-grid">
+    <div class="story">
+      <div class="kicker rv">Why Absolute Desk</div>
+      <h2 class="rv" style="--d:1">Getting help should never be harder than the problem.</h2>
+      <p class="sub rv" style="--d:2">Requests scatter across emails, chats, phone calls and hallway conversations. Ownership blurs, progress disappears and people spend their time following up instead of working.</p>
+      <p class="sub rv" style="--d:3">Absolute Desk brings people, requests and resolutions into one accountable place. Every request becomes a visible commitment, and every resolution becomes reusable knowledge.</p>
+      <div class="promise rv" style="--d:4">Every request acknowledged. Every responsibility defined. Every resolution visible.</div>
+    </div>
+    <div class="converge rv-scale" aria-hidden="true">
+      <svg class="lines" viewBox="0 0 400 360" preserveAspectRatio="none">
+        <path id="pa" d="M70 50 C 140 60, 160 150, 200 180"/>
+        <path id="pb" d="M330 50 C 260 60, 240 150, 200 180"/>
+        <path id="pc" d="M70 310 C 140 300, 160 210, 200 180"/>
+        <path id="pd" d="M330 310 C 260 300, 240 210, 200 180"/>
+      </svg>
+      <div class="src s1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</div>
+      <div class="src s2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>Chat</div>
+      <div class="src s3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>Phone call</div>
+      <div class="src s4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg>Hallway ask</div>
+      <span class="packet k1" style="offset-path:path('M70 50 C 140 60, 160 150, 200 180')"></span>
+      <div class="hub"><img src="assets/logo-mark.png" alt="" width="56" height="56"><b>One Desk</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESK VALUES ============ -->
+<section class="sec alt" id="values">
+  <div class="wrap">
+    <div class="sec-head center">
+      <div class="kicker rv">Built on DESK</div>
+      <h2 class="rv" style="--d:1">Four values in every screen and workflow.</h2>
+    </div>
+    <div class="values">
+      <article class="val rv" style="--d:0"><span class="letter">D</span><h3>Dependability</h3><p>Every request deserves attention. Every commitment deserves fulfilment.</p></article>
+      <article class="val rv" style="--d:1"><span class="letter">E</span><h3>Efficiency</h3><p>Reduce unnecessary processes, eliminate delays and simplify service delivery.</p></article>
+      <article class="val rv" style="--d:2"><span class="letter">S</span><h3>Simplicity</h3><p>Make requesting, providing and managing support effortless for everyone.</p></article>
+      <article class="val rv" style="--d:3"><span class="letter">K</span><h3>Knowledge</h3><p>Turn resolutions into reusable knowledge and continuous improvement.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="sec" id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker rv">Capabilities</div>
+      <h2 class="rv" style="--d:1">Everything a modern service desk needs. Nothing it does not.</h2>
+      <p class="sub rv" style="--d:2">A focused platform that starts with IT service management and is designed to grow with your organization.</p>
+    </div>
+    <div class="features">
+      <article class="feat rv" style="--d:0"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v4a2 2 0 000 4v4H4v-4a2 2 0 000-4z"/><path d="M10 7v12"/></svg></div><h3>Ticket management</h3><p>Incidents, service, access and asset requests with categories, attachments and a full activity timeline.</p></article>
+      <article class="feat rv" style="--d:1"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><h3>Approvals</h3><p>Route requests to the reporting manager or a designated approver. No self-approval, ever.</p></article>
+      <article class="feat rv" style="--d:2"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div><h3>SLA management</h3><p>Business hours, holidays, pause rules, breach alerts and escalation measured against clear targets.</p></article>
+      <article class="feat rv" style="--d:3"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M9 8h6"/></svg></div><h3>Knowledge base</h3><p>Publish searchable articles so common answers are found before a ticket is ever raised.</p></article>
+      <article class="feat rv" style="--d:4"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><h3>Service catalog</h3><p>Predefined services with owners, priorities, approval rules and SLA policies that prefill requests.</p></article>
+      <article class="feat rv" style="--d:5"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></div><h3>Notifications</h3><p>In-app and email updates through your own SMTP, with reliable retries that never block ticket work.</p></article>
+      <article class="feat rv" style="--d:6"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Dashboards and reports</h3><p>Role-based dashboards plus SLA, workload, aging, satisfaction and category reports with export.</p></article>
+      <article class="feat rv" style="--d:7"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div><h3>Audit trail</h3><p>Who changed what and when, for tickets, approvals, roles and configuration. Not user-editable.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WORKFLOW ============ -->
+<section class="sec alt" id="workflow">
+  <div class="wrap">
+    <div class="sec-head center">
+      <div class="kicker rv">From request to resolution</div>
+      <h2 class="rv" style="--d:1">A clear path for every request.</h2>
+      <p class="sub rv" style="--d:2">Every transition is validated on the server, timestamped and visible to the people who need to see it.</p>
+    </div>
+    <div class="flow" id="flow">
+      <div class="flow-line" aria-hidden="true"></div>
+      <div class="flow-dot" aria-hidden="true"></div>
+      <div class="stg rv" style="--d:0"><div class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><h3>Create</h3><p>Employee raises a request or picks a catalog item.</p></div>
+      <div class="stg rv" style="--d:1"><div class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><h3>Approve</h3><p>Manager approves where policy requires it.</p></div>
+      <div class="stg rv" style="--d:2"><div class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div><h3>Assign</h3><p>Routed to the right team and agent.</p></div>
+      <div class="stg rv" style="--d:3"><div class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 015 5L12 19l-5 1 1-5z"/></svg></div><h3>Work</h3><p>Progress, holds and questions are tracked.</p></div>
+      <div class="stg rv" style="--d:4"><div class="num"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></div><h3>Resolve</h3><p>A resolution summary is always recorded.</p></div>
+      <div class="stg rv" style="--d:5"><div class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div><h3>Close</h3><p>Employee accepts, rates and closes the loop.</p></div>
+    </div>
+    <div class="flow-note">
+      <span class="tag rv" style="--d:0">On Hold</span><span class="tag rv" style="--d:1">Awaiting Employee</span><span class="tag rv" style="--d:2">Reopened</span><span class="tag rv" style="--d:3">Rejected</span><span class="tag rv" style="--d:4">Cancelled</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRIORITY / SLA ============ -->
+<section class="sec" id="sla">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker rv">Priority and SLA</div>
+      <h2 class="rv" style="--d:1">Priority you can explain. Targets you can measure.</h2>
+      <p class="sub rv" style="--d:2">Priority is derived from impact and urgency, so the same situation always gets the same answer. Overrides need a recorded reason.</p>
+    </div>
+    <div class="pri-grid">
+      <div class="panel rv">
+        <h3>Priority matrix</h3>
+        <p>Impact by urgency</p>
+        <div class="matrix" role="table" aria-label="Priority matrix: impact by urgency">
+          <div class="h r" role="columnheader"></div><div class="h" role="columnheader">Low</div><div class="h" role="columnheader">Medium</div><div class="h" role="columnheader">High</div>
+          <div class="h r" role="rowheader">Individual</div><div class="cell P4 rv-scale" style="--d:0">P4<small>Low</small></div><div class="cell P3 rv-scale" style="--d:1">P3<small>Medium</small></div><div class="cell P2 rv-scale" style="--d:2">P2<small>High</small></div>
+          <div class="h r" role="rowheader">Team</div><div class="cell P3 rv-scale" style="--d:3">P3<small>Medium</small></div><div class="cell P2 rv-scale" style="--d:4">P2<small>High</small></div><div class="cell P1 rv-scale" style="--d:5">P1<small>Critical</small></div>
+          <div class="h r" role="rowheader">Organization</div><div class="cell P2 rv-scale" style="--d:6">P2<small>High</small></div><div class="cell P1 rv-scale" style="--d:7">P1<small>Critical</small></div><div class="cell P1 rv-scale" style="--d:8">P1<small>Critical</small></div>
+        </div>
+      </div>
+      <div class="panel rv" style="--d:1">
+        <h3>Suggested SLA targets</h3>
+        <p>First response and resolution, configurable per policy</p>
+        <div class="sla-table" id="slaTable">
+          <div class="srow"><span class="pill P1">P1</span><div class="bars"><div class="sbar resp"><div class="t"><i style="--w:4%"></i></div><span>30 min response</span></div><div class="sbar res"><div class="t"><i style="--w:14%;--d:1"></i></div><span>4 h resolution</span></div></div></div>
+          <div class="srow"><span class="pill P2">P2</span><div class="bars"><div class="sbar resp"><div class="t"><i style="--w:7%;--d:1"></i></div><span>1 h response</span></div><div class="sbar res"><div class="t"><i style="--w:24%;--d:2"></i></div><span>8 h resolution</span></div></div></div>
+          <div class="srow"><span class="pill P3">P3</span><div class="bars"><div class="sbar resp"><div class="t"><i style="--w:14%;--d:2"></i></div><span>4 h response</span></div><div class="sbar res"><div class="t"><i style="--w:45%;--d:3"></i></div><span>2 business days</span></div></div></div>
+          <div class="srow"><span class="pill P4">P4</span><div class="bars"><div class="sbar resp"><div class="t"><i style="--w:24%;--d:3"></i></div><span>8 h response</span></div><div class="sbar res"><div class="t"><i style="--w:100%;--d:4"></i></div><span>5 business days</span></div></div></div>
+        </div>
+        <div class="legend"><span>First response</span><span>Resolution</span></div>
+        <p class="fine">Bars are illustrative of relative duration. Administrators configure calendars, holidays and pause conditions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROLES ============ -->
+<section class="sec alt" id="roles">
+  <div class="wrap">
+    <div class="sec-head center">
+      <div class="kicker rv">Built for everyone involved</div>
+      <h2 class="rv" style="--d:1">The right view for every role.</h2>
+      <p class="sub rv" style="--d:2">People can hold several roles. Permissions are enforced on the server for every record and every action.</p>
+    </div>
+    <div class="roles">
+      <article class="role rv" style="--d:0"><div class="av"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span></div><h3>Employee</h3><ul><li>Raise and track own tickets</li><li>Browse the service catalog</li><li>Search the knowledge base</li><li>Accept, reopen and rate resolutions</li></ul></article>
+      <article class="role rv" style="--d:1"><div class="av"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span></div><h3>Manager</h3><ul><li>Approve or reject requests</li><li>See direct reports' tickets</li><li>Spot overdue requests</li><li>Review recent decisions</li></ul></article>
+      <article class="role rv" style="--d:2"><div class="av"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span></div><h3>Agent</h3><ul><li>Work team queues</li><li>Assign, prioritize and resolve</li><li>Add internal notes</li><li>Watch SLA breaches</li></ul></article>
+      <article class="role rv" style="--d:3"><div class="av"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span></div><h3>Administrator</h3><ul><li>Manage users, roles and teams</li><li>Configure catalog, SLA and approvals</li><li>Review audit logs</li><li>Monitor system health</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SELF-HOSTED ============ -->
+<section class="sec" id="self-hosted">
+  <div class="wrap host-grid">
+    <div>
+      <div class="kicker rv">Self-hosted by design</div>
+      <h2 class="rv" style="--d:1">Your Services. Your Data. Your Control.</h2>
+      <p class="sub rv" style="--d:2">Absolute Desk runs entirely on your own Docker host. Business logic, the database and attachments never leave your infrastructure.</p>
+      <ul class="checks">
+        <li class="rv" style="--d:3"><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Single sign-on with Microsoft Entra ID. No local passwords.</li>
+        <li class="rv" style="--d:4"><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Modular monolith on Node.js and PostgreSQL. No Redis, message broker or Kubernetes required.</li>
+        <li class="rv" style="--d:5"><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Open-source stack under permissive licenses, shipped with an SBOM and third-party notices.</li>
+        <li class="rv" style="--d:6"><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span>No external analytics or telemetry. Email goes through your own SMTP.</li>
+      </ul>
+    </div>
+    <div class="arch rv-scale" aria-label="Deployment architecture: browser and Microsoft Entra ID outside; NGINX proxy, application, PostgreSQL, attachments volume and background jobs inside the Docker host">
+      <div class="ext">
+        <div class="box out"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span><span>Employee browser<small>HTTPS</small></span></div>
+        <div class="box out"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span><span>Microsoft Entra ID<small>OIDC with PKCE</small></span></div>
+      </div>
+      <div class="conn" aria-hidden="true"></div>
+      <div class="docker">
+        <span class="lbl">Your Docker host</span>
+        <div class="box"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span><span>NGINX reverse proxy<small>TLS termination</small></span></div>
+        <div class="conn" aria-hidden="true"></div>
+        <div class="box app"><span class="bi"><img src="assets/logo-mark.png" alt="" width="22" height="22"></span><span>Absolute Desk application<small>Absolute UI web client and Fastify REST API</small></span></div>
+        <div class="fan" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="row">
+          <div class="box"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><span>PostgreSQL<small>Private network</small></span></div>
+          <div class="box"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 15V7l-9-4-9 4v8l9 4z"/><path d="M3 7l9 4 9-4M12 11v8"/></svg></span><span>Attachments<small>Persistent volume</small></span></div>
+          <div class="box"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg></span><span>Background jobs<small>SLA, reminders, email</small></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEPLOY ============ -->
+<section class="sec alt" id="deploy">
+  <div class="wrap">
+    <div class="sec-head center">
+      <div class="kicker rv">Deploy</div>
+      <h2 class="rv" style="--d:1">From image to sign-in in a few steps.</h2>
+      <p class="sub rv" style="--d:2">The deployment kit includes Docker Compose services, secret generation, TLS proxy configuration and backup scripts.</p>
+    </div>
+    <div class="steps">
+      <article class="step rv" style="--d:0"><h3>Prepare secrets</h3><p>Generate database credentials and add your Entra client secret.</p></article>
+      <article class="step rv" style="--d:1"><h3>Configure</h3><p>Set the public URL, tenant ID, client ID and bootstrap administrator.</p></article>
+      <article class="step rv" style="--d:2"><h3>Start the stack</h3><p>Add your TLS certificate and bring the services up with Docker Compose.</p></article>
+      <article class="step rv" style="--d:3"><h3>Sign in</h3><p>Sign in as the bootstrap administrator and finish setup in Administration.</p></article>
+    </div>
+    <div class="term" id="term">
+      <div class="term-bar"><i></i><i></i><i></i><span>dist / deployment kit</span></div>
+<pre><code><span class="ln" style="--d:0"><span class="c"># 1. Generate credentials</span></span><span class="ln" style="--d:1"><span class="p">$ </span>./scripts/init-secrets.sh</span><span class="ln" style="--d:2"><span class="c"># 2. Configure settings</span></span><span class="ln" style="--d:3"><span class="p">$ </span>cp .env.example .env</span><span class="ln" style="--d:4"><span class="c"># 3. Start and check health</span></span><span class="ln" style="--d:5"><span class="p">$ </span>docker compose up -d</span><span class="ln" style="--d:6"><span class="p">$ </span>docker compose ps <span class="cursor"></span></span></code></pre>
+    </div>
+    <p style="text-align:center;margin-top:24px"><a class="gh-link" href="https://github.com/kasadara-labs/Absolute-Desk/tree/main/dist" rel="noopener"><svg aria-hidden="true"><use href="#i-github"/></svg>Get the deployment kit on GitHub</a></p>
+  </div>
+</section>
+
+<!-- ============ PHILOSOPHY ============ -->
+<section class="philo" aria-label="Brand philosophy">
+  <div class="wrap">
+    <h2>
+      <span class="rot" aria-hidden="true">
+        <span class="grad" style="animation-name:rot,shift;animation-duration:18s,8s;animation-timing-function:var(--ease),linear;animation-iteration-count:infinite;animation-fill-mode:both">People before processes.</span>
+        <span>Resolution before administration.</span>
+        <span>Simplicity before complexity.</span>
+        <span>Accountability before assumptions.</span>
+        <span>Knowledge before repetition.</span>
+        <span>Empowerment before dependency.</span>
+      </span>
+      <span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">People before processes. Resolution before administration. Simplicity before complexity. Accountability before assumptions. Knowledge before repetition. Empowerment before dependency.</span>
+    </h2>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-card rv-scale">
+      <div class="cta-inner">
+        <span class="spark" style="left:8%;bottom:-10px"></span><span class="spark" style="left:22%;bottom:-10px;animation-delay:-3s;background:var(--blue-600)"></span><span class="spark" style="left:78%;bottom:-10px;animation-delay:-5s"></span><span class="spark" style="left:91%;bottom:-10px;animation-delay:-1.5s;background:var(--blue-600)"></span><span class="spark" style="left:55%;bottom:-10px;animation-delay:-7s"></span>
+        <div class="kicker">Simplify Support. Empower People.</div>
+        <h2>Bring every request to one desk.</h2>
+        <p class="sub">Start with IT service management today, on infrastructure you already own.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://github.com/kasadara-labs/Absolute-Desk" rel="noopener"><svg class="gm" aria-hidden="true"><use href="#i-github"/></svg>View on GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/kasadara-labs/Absolute-Desk/blob/main/docs/deployment.md" rel="noopener"><svg class="gm" aria-hidden="true"><use href="#i-github"/></svg>Read the deployment guide</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <img src="assets/logo-horizontal.png" alt="Absolute Desk" width="560" height="90">
+        <p>A self-hosted enterprise service management platform. Part of the Absolute product family by Kasadara.</p>
+        <p style="margin-top:18px"><a class="gh-link" href="https://github.com/kasadara-labs/Absolute-Desk" rel="noopener"><svg aria-hidden="true"><use href="#i-github"/></svg>kasadara-labs/Absolute-Desk</a></p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul><li><a href="#features">Features</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#self-hosted">Self-hosted</a></li><li><a href="#deploy">Deploy</a></li><li><a href="https://github.com/kasadara-labs/Absolute-Desk" rel="noopener">GitHub repository</a></li></ul>
+      </div>
+      <div>
+        <h4>Absolute family</h4>
+        <ul><li><a href="https://aui.kasadara.com/docs" rel="noopener">AbsoluteUI</a> <span>- enterprise UI</span></li><li>AbsoluteSinere <span>- identity and access</span></li><li>Absolute Desk <span>- service management</span></li></ul>
+      </div>
+    </div>
+    <div class="legal"><span>Absolute Desk by Kasadara. Licensed under Apache 2.0. One Desk. Every Solution.</span><span>Dependability. Efficiency. Simplicity. Knowledge.</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var hdr=document.getElementById('hdr');
+  var onScroll=function(){hdr.classList.toggle('scrolled',window.scrollY>8)};
+  onScroll();window.addEventListener('scroll',onScroll,{passive:true});
+
+  var btn=document.getElementById('menuBtn'),nav=document.getElementById('nav');
+  var setMenu=function(open){nav.classList.toggle('open',open);hdr.classList.toggle('menu',open);btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'Close menu':'Open menu')};
+  btn.addEventListener('click',function(){setMenu(!nav.classList.contains('open'))});
+  nav.addEventListener('click',function(e){if(e.target.closest('a'))setMenu(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);btn.focus()}});
+
+  /* Packets travelling into the hub */
+  var hubWrap=document.querySelector('.converge');
+  if(hubWrap){
+    var first=hubWrap.querySelector('.packet');
+    var paths=hubWrap.querySelectorAll('svg.lines path');
+    var place=function(){
+      var r=hubWrap.getBoundingClientRect(),sx=r.width/400,sy=r.height/360;
+      hubWrap.querySelectorAll('.packet').forEach(function(p,i){
+        var k=0;
+        var src=paths[i].getAttribute('d').replace(/-?[\d.]+/g,function(n){var v=parseFloat(n)*(k++%2?sy:sx);return v.toFixed(1)});
+        p.style.offsetPath="path('"+src+"')";
+      });
+    };
+    if(first){for(var i=1;i<4;i++){var c=first.cloneNode();c.className='packet k'+(i+1);hubWrap.insertBefore(c,first.nextSibling)}}
+    place();window.addEventListener('resize',place);
+  }
+
+  /* Scroll reveal */
+  var targets=document.querySelectorAll('.rv,.rv-scale,#flow,#slaTable,#term');
+  if(!('IntersectionObserver' in window)){targets.forEach(function(t){t.classList.add('in')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+  targets.forEach(function(t){io.observe(t)});
+})();
+</script>
+</body>
+</html>
